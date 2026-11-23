@@ -245,9 +245,10 @@ def resumen(franjas, hoy, aj, hiit=False):
     if hiit and elegido is not None:
         if sin_bici:
             f = choque_bici(elegido)[0]
-            bici = f"para el HIIT no tendrás bici de spinning ({clase(f)}): haz el C"
+            bici = (f"para el HIIT no tendrás bici de spinning ({clase(f)}): haz el C" if PARA_BICI == "para el HIIT" else
+                    f"al final no tendrás bici de spinning ({clase(f)})")
         else:
-            bici = "y para el HIIT tendrás la bici de spinning libre"
+            bici = f"y {PARA_BICI} tendrás la bici de spinning libre"
 
     if elegido is None:
         porque = [clase(f) + " abajo" for f in todas if _solapa(f, l_ini, l_fin)]
@@ -389,9 +390,9 @@ def solo_la_hora(frase):
     if m:
         bici = ""                                    # los días de HIIT, sí o no a la bici de spinning (lo pidió)
         if "tendrás la bici de spinning libre" in frase:
-            bici = ", y tendrás bici de spinning para el HIIT"
+            bici = f", y tendrás bici de spinning {PARA_BICI}"
         elif "no tendrás bici de spinning" in frase:
-            bici = "; hoy no habrá bici de spinning para el HIIT"
+            bici = f"; hoy no habrá bici de spinning {PARA_BICI}"
         return f"Gimnasio: {m.group(1)}{bici}."
     m = re.search(r"Lo mejor: ve a las ([\d:]+), haz lo de abajo hasta las ([\d:]+)", frase or "")
     if m:
@@ -418,6 +419,24 @@ def dia_que_toca(aj):
     ultimo = filas[0]["dia_ciclo"] if filas else 0
     hoy_toca = (ultimo % num) + 1 if ultimo else 1
     return hoy_toca, f"Gimnasio: último entreno D{ultimo} ({filas[0]['fecha'] if filas else '-'}) → hoy D{hoy_toca}"
+
+
+# Cuándo se usa hoy la bici de spinning (lo dicen las frases): «para el HIIT» en empuje o «al final» en jalón.
+PARA_BICI = "para el HIIT"
+
+
+def toca_bici(aj, dia):
+    """¿Acaba hoy con bici de spinning? Los días de HIIT («dias con hiit», empuje) y, desde el 23-nov-2026, también
+    los de «dias con bici» (jalón/espalda: unos 5-7 min de bici al final, lo pidió Iago). Devuelve (sí/no, para qué)."""
+    if dia is None:
+        return False, "para el HIIT"
+    hiit = {int(x) for x in re.findall(r"\d+", aj.get("dias con hiit", "1, 4"))}
+    otros = {int(x) for x in re.findall(r"\d+", aj.get("dias con bici", "2, 5"))}
+    if dia in hiit:
+        return True, "para el HIIT"
+    if dia in otros:
+        return True, "al final"
+    return False, "para el HIIT"
 
 
 def toca_hiit(aj, dia=None):
@@ -473,7 +492,8 @@ def texto_de_hoy(token, hoy):
         dia, nota = dia_que_toca(aj)
         if dia is None:
             avisos.append(nota)
-        hiit, _ = toca_hiit(aj, dia) if dia is not None else (None, "")
+        global PARA_BICI
+        hiit, PARA_BICI = toca_bici(aj, dia)
         diag_hiit = [nota]
         rato = minutos_abajo(aj, dia)
         if rato:          # ese día todo el entreno es abajo: la franja que se protege dura más (29-oct-2026)

@@ -105,4 +105,7 @@
   En el correo, la hora recomendada va en **negrita** (solo en PARA_CORREO; la app y el pódcast, sin asteriscos).
   Los días de HIIT, ese hueco ideal también exige la bici de spinning libre al final. Fuera de eso, el spinning
   no cuenta para abajo. Desde el 30-oct la franja principal dura 1 h todos los días (el entreno entero abajo libre).
+  Bici también en jalón (23-nov-2026, lo pidió Iago): los días de espalda acaba con ~5-7 min de bici de spinning, así que
+  «dias con bici» (por defecto 2, 5 = jalón A/B; empuje con HIIT = «dias con hiit» 1, 4) también exige la bici libre al final
+  (`gimnasio.toca_bici`); el pódcast dice «tendrás bici de spinning al final» (en empuje, «para el HIIT»).
   Diagnóstico `gimnasio` (sin cupo) → Dropbox /Pruebas/Gimnasio (prueba).md.
