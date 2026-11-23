@@ -59,6 +59,11 @@
   taquilla.com además de planomato). Sus gustos van en Dropbox /Distinto Básico - añadidos.txt, que `planes.leer_criterios`
   suma a /Distinto Básico.txt (el conector de Dropbox no puede sobrescribir: lo nuevo, mejor en «añadidos»).
   Para añadir una línea sin tocar el fichero a mano: Diagnóstico `anadir_criterio` con `texto` (sin cupo; el texto sale en el registro público).
+- Informe de clases de los lunes (23-nov-2026, lo pidió Iago): los lunes, si existe Dropbox /Informe de clases/AAAA-MM-DD.md,
+  sus turnos «Lucía: …» / «Martín: …» del apartado «## Para el pódcast» van al final (bloque `informe`, «Cómo van tus
+  clases») EN LUGAR del Distinto Básico (que ese día ni se busca). Lo escribe la tarea programada de Claude «Informe de
+  clases del lunes» (6:31, lee Supabase); si no está, va el Distinto Básico como siempre (`informe.leer`). Oírlo suelto:
+  Diagnóstico `informe` (`fecha`; gasta ~2 peticiones de voz) → /Pruebas/Informe de clases (prueba).mp3.
 - Recordatorio diario (12-nov-2026, lo pidió Iago): justo después de «Hoy es…», la voz B dice una frase de Dropbox
   /Recordatorio diario.txt (una por línea, # = comentario; rota por días; `main.recordatorio_del_dia`). El texto vive
   SOLO en Dropbox (es personal); si el fichero no está o no tiene frases, no se dice nada.

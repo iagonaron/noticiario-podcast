@@ -523,6 +523,30 @@ def planes_tiempos():
     nota("Tiempos del plan", "\n".join(f"{k}: {v}" for k, v in res.items()))
 
 
+def informe_audio():
+    """El informe de clases del lunes (FECHA, por defecto hoy) con las voces de siempre y la música, a Dropbox
+    /Pruebas/Informe de clases (prueba).mp3. Gasta cupo de voz: unas 2 peticiones."""
+    import datetime as dt
+    import tempfile
+    from . import dropbox, informe, montaje, util, voces
+    token = dropbox.token_acceso()
+    fecha = (os.environ.get("FECHA") or "").strip()
+    hoy = dt.date.fromisoformat(fecha) if fecha else util.ahora().date()
+    datos = dropbox.descargar(token, informe.ruta(hoy))
+    if not datos:
+        nota("Informe de clases", f"no está {informe.ruta(hoy)}", "warning")
+        return
+    segs = informe.turnos(datos.decode("utf-8-sig", "replace"))
+    with tempfile.TemporaryDirectory() as tmp:
+        piezas, motor, avisos = voces.sintetizar(segs, tmp)
+        wav, mp3 = os.path.join(tmp, "informe.wav"), os.path.join(tmp, "informe.mp3")
+        duracion = montaje.montar(piezas, montaje.cargar_musica({}), wav)
+        montaje.a_mp3(wav, mp3, {"title": "Informe de clases (prueba)"})
+        with open(mp3, "rb") as f:
+            dropbox.subir(token, "/Pruebas/Informe de clases (prueba).mp3", f.read())
+    nota("Informe de clases", f"{len(segs)} turnos · {duracion / 60:.1f} min · voz {motor} · avisos: {avisos}"[:1500])
+
+
 def anadir_criterio():
     """Añade el texto de TEXTO (una línea) al final de Dropbox «Distinto Básico - añadidos.txt» (el conector de
     Dropbox de Claude no puede sobrescribir ficheros). Sin cupo."""
@@ -892,6 +916,6 @@ if __name__ == "__main__":
              "fuentes_galicia": fuentes_galicia, "galicia": galicia, "pronuncia": pronuncia,
              "fricativas": fricativas, "pausas": pausas,
              "historia": historia, "tiempo": tiempo, "planes_tiempos": planes_tiempos,
-             "agenda_caracteres": agenda_caracteres, "calendarios": calendarios, "anadir_criterio": anadir_criterio, "pagina": pagina, "gimnasio": gimnasio}[prueba]()
+             "agenda_caracteres": agenda_caracteres, "calendarios": calendarios, "anadir_criterio": anadir_criterio, "informe": informe_audio, "pagina": pagina, "gimnasio": gimnasio}[prueba]()
         except Exception as e:
             nota(f"Diagnóstico {prueba}", traceback.format_exc()[-1500:], "warning")

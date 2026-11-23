@@ -20,10 +20,10 @@ from . import config, util
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
 BLOQUES = ["titulares", "local", "interes", "distinto"]          # lo que escribe la IA
-ORDEN = ["apertura", "rapido", "titulares", "local", "interes", "distinto", "cierre"]
+ORDEN = ["apertura", "rapido", "titulares", "local", "interes", "distinto", "informe", "cierre"]
 TITULOS = {"apertura": "Hoy", "rapido": "Lo rápido del día", "titulares": "Titulares",
            "local": "Coruña y Galicia", "interes": "Ciencia, salud y economía",
-           "distinto": "Momento Distinto Básico", "cierre": "Cierre"}
+           "distinto": "Momento Distinto Básico", "informe": "Cómo van tus clases", "cierre": "Cierre"}
 _NOMBRES = sorted({n for v in config.LOCUTORES.values() for n in (v["nombre"], util.sin_tildes(v["nombre"]))} | {"A", "B"})
 RE_NOMBRE_DELANTE = re.compile(r"^(?:" + "|".join(map(re.escape, _NOMBRES)) + r")\s*:\s+")
 

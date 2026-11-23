@@ -7,7 +7,7 @@ import threading
 import time
 import traceback
 
-from . import agenda, config, cumples, dropbox, festivos, gimnasio, guion, montaje, noticias, planes, tiempo, util, voces
+from . import agenda, config, cumples, dropbox, festivos, gimnasio, guion, informe, montaje, noticias, planes, tiempo, util, voces
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(AQUI, "..", "salida")
@@ -201,8 +201,12 @@ def main():
         except Exception as e:
             resultado_plan["error"] = f"{type(e).__name__}: {e}"[:300]
 
+    # los lunes, si la tarea de Claude ha dejado el informe de clases, va ese en lugar del Distinto Básico
+    segs_informe, av = informe.leer(token, hoy)
+    avisos += av
     hilo_plan = threading.Thread(target=buscar_plan, daemon=True)
-    hilo_plan.start()
+    if not segs_informe:
+        hilo_plan.start()
 
     # 1) noticias
     etapa("noticias")
@@ -274,24 +278,30 @@ def main():
     inicio = guion.apertura(ahora) + lo_rapido([texto_recordatorio, texto_dias, texto_agenda, texto_gym, texto_tiempo], "B")
     segs = inicio + segs_ia
 
-    etapa("Distinto Básico")
-    hilo_plan.join(timeout=max(5, config.PLAN_ESPERA_MAX - (time.time() - t0)))
     plan, historial_planes = None, []
-    if "v" in resultado_plan:
+    if segs_informe:
+        diag.append(f"Informe de clases: {len(segs_informe)} turnos, en lugar del Distinto Básico")
+    else:
+        etapa("Distinto Básico")
+        hilo_plan.join(timeout=max(5, config.PLAN_ESPERA_MAX - (time.time() - t0)))
+    if segs_informe:
+        pass                                    # sin Distinto Básico hoy
+    elif "v" in resultado_plan:
         plan, historial_planes, av = resultado_plan["v"]
         avisos += av
     elif "error" in resultado_plan:
         avisos.append(f"Distinto Básico: {resultado_plan['error']}")
     else:
         avisos.append("Distinto Básico: la propuesta no llegó a tiempo")
-    if not plan and token:
+    if not plan and token and not segs_informe:
         # sin plan nuevo: se recuerda uno de otro día que siga en pie (el 20-oct-2026 no hubo momento)
         plan = planes.recordatorio(hoy, planes_guardados(token))
         if plan:
             avisos.append(f"Distinto Básico: sin plan nuevo; se recuerda el propuesto el {plan.get('propuesto')}")
-    diag.append(f"Distinto Básico: {'propuesta de ' + plan.get('modelo', '?') if plan else 'sin propuesta'}"
-                + (f" en {plan['segundos']} s" if plan and plan.get("segundos") else "")
-                + (f" · páginas: {plan.get('lectura')}" if plan and plan.get("lectura") else ""))
+    if not segs_informe:
+        diag.append(f"Distinto Básico: {'propuesta de ' + plan.get('modelo', '?') if plan else 'sin propuesta'}"
+                    + (f" en {plan['segundos']} s" if plan and plan.get("segundos") else "")
+                    + (f" · páginas: {plan.get('lectura')}" if plan and plan.get("lectura") else ""))
     if plan:
         numero = max([s.get("noticia") or 0 for s in segs_ia] + [0]) + 1
         primera = "B" if segs[-1]["voz"] == "A" else "A"
@@ -300,6 +310,7 @@ def main():
         segs += segs_db
         info["plan_fuentes"] = [u for u in ([plan.get("fuente")] + plan.get("fuentes", [])) if u]
         diag.append(f"Distinto Básico (guion): {modelo_db} · {len(segs_db)} turnos")
+    segs += segs_informe
     segs += guion.cierre(segs[-1]["voz"])
     info["palabras"] = sum(util.palabras(s["texto"]) for s in segs)
     util.log(f"Guion: {info.get('modelo')} · {info['palabras']} palabras · {len(segs)} turnos")
