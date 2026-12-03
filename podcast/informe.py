@@ -1,8 +1,10 @@
-"""Informe de clases de los lunes: un diálogo ya escrito por la tarea programada de Claude «Informe de clases
-del lunes», que lee las notas en Supabase y lo deja en Dropbox. El pódcast solo lo pone con las voces, en lugar
-del momento Distinto Básico (lo pidió Iago el 23-nov-2026).
+"""Informes ya escritos por tareas programadas de Claude, que el pódcast solo pone con las voces al final, en lugar
+del momento Distinto Básico:
+- «Cómo van tus clases» (tarea «Informe de clases del sábado»): los SÁBADOS (pedido el 23-nov-2026 para los lunes;
+  pasado al sábado el 3-dic-2026, cuando ya ha terminado la semana de clase).
+- «Cómo va tu entreno» (tarea «Informe de entreno del lunes», 3-dic-2026): los LUNES; ese día, además, sin temas de interés.
 
-Formato del fichero (Dropbox, carpeta del pódcast, «/Informe de clases/AAAA-MM-DD.md»):
+Formato de los ficheros (Dropbox, carpeta del pódcast, «/Informe de clases/AAAA-MM-DD.md» o «/Informe de entreno/…»):
     ## Para el pódcast
     Lucía: …
     Martín: …
@@ -15,11 +17,19 @@ from . import config, dropbox, util
 RE_TURNO = re.compile(r"^\s*(?:[-*]\s*)?\**\s*([^\W\d_]+)\s*\**\s*:\s*\**\s*(.+?)\s*$")
 
 
-def ruta(hoy):
-    return config.DROPBOX_INFORME_CLASES.format(fecha=hoy.isoformat())
+# día de la semana (lunes = 0) → (ruta en Dropbox, bloque del guion, nombre para los avisos)
+INFORMES = {
+    5: (config.DROPBOX_INFORME_CLASES, "informe", "Informe de clases"),
+    0: (config.DROPBOX_INFORME_ENTRENO, "entreno", "Informe de entreno"),
+}
 
 
-def turnos(texto):
+def ruta(hoy, dia=None):
+    plantilla = INFORMES[hoy.weekday() if dia is None else dia][0]
+    return plantilla.format(fecha=hoy.isoformat())
+
+
+def turnos(texto, bloque="informe"):
     """Los turnos del apartado «Para el pódcast» como segmentos del guion (voz A/B según el nombre)."""
     voz_de = {}
     for clave, v in config.LOCUTORES.items():
@@ -37,21 +47,22 @@ def turnos(texto):
         voz = voz_de.get(util.sin_tildes(m.group(1)).lower())
         frase = m.group(2).strip().strip("*").strip()
         if voz and frase:
-            segs.append({"bloque": "informe", "noticia": 900, "voz": voz, "texto": frase})
+            segs.append({"bloque": bloque, "noticia": 900, "voz": voz, "texto": frase})
     return segs
 
 
 def leer(token, hoy):
-    """→ (segmentos, avisos). Vacío si hoy no es lunes o no hay informe."""
-    if hoy.weekday() != 0 or not token:
-        return [], []
+    """→ (segmentos, bloque, avisos). Vacío si hoy no toca informe o no está el fichero."""
+    if hoy.weekday() not in INFORMES or not token:
+        return [], None, []
+    _, bloque, nombre = INFORMES[hoy.weekday()]
     try:
         datos = dropbox.descargar(token, ruta(hoy))
     except Exception as e:
-        return [], [f"Informe de clases: no se pudo leer ({type(e).__name__})"]
+        return [], None, [f"{nombre}: no se pudo leer ({type(e).__name__})"]
     if not datos:
-        return [], [f"Informe de clases: no está {ruta(hoy)} (va el Distinto Básico)"]
-    segs = turnos(datos.decode("utf-8-sig", "replace"))
+        return [], None, [f"{nombre}: no está {ruta(hoy)} (va el Distinto Básico)"]
+    segs = turnos(datos.decode("utf-8-sig", "replace"), bloque)
     if not segs:
-        return [], ["Informe de clases: el fichero no trae turnos de Lucía/Martín (va el Distinto Básico)"]
-    return segs, []
+        return [], None, [f"{nombre}: el fichero no trae turnos de Lucía/Martín (va el Distinto Básico)"]
+    return segs, bloque, []

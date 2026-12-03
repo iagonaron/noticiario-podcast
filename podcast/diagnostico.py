@@ -532,19 +532,23 @@ def informe_audio():
     token = dropbox.token_acceso()
     fecha = (os.environ.get("FECHA") or "").strip()
     hoy = dt.date.fromisoformat(fecha) if fecha else util.ahora().date()
+    if hoy.weekday() not in informe.INFORMES:
+        nota("Informe", f"{hoy} no es día de informe (sábado: clases · lunes: entreno)", "warning")
+        return
+    plantilla, bloque, nombre = informe.INFORMES[hoy.weekday()]
     datos = dropbox.descargar(token, informe.ruta(hoy))
     if not datos:
-        nota("Informe de clases", f"no está {informe.ruta(hoy)}", "warning")
+        nota(nombre, f"no está {informe.ruta(hoy)}", "warning")
         return
-    segs = informe.turnos(datos.decode("utf-8-sig", "replace"))
+    segs = informe.turnos(datos.decode("utf-8-sig", "replace"), bloque)
     with tempfile.TemporaryDirectory() as tmp:
         piezas, motor, avisos = voces.sintetizar(segs, tmp)
         wav, mp3 = os.path.join(tmp, "informe.wav"), os.path.join(tmp, "informe.mp3")
         duracion = montaje.montar(piezas, montaje.cargar_musica({}), wav)
-        montaje.a_mp3(wav, mp3, {"title": "Informe de clases (prueba)"})
+        montaje.a_mp3(wav, mp3, {"title": f"{nombre} (prueba)"})
         with open(mp3, "rb") as f:
-            dropbox.subir(token, "/Pruebas/Informe de clases (prueba).mp3", f.read())
-    nota("Informe de clases", f"{len(segs)} turnos · {duracion / 60:.1f} min · voz {motor} · avisos: {avisos}"[:1500])
+            dropbox.subir(token, f"/Pruebas/{nombre} (prueba).mp3", f.read())
+    nota(nombre, f"{len(segs)} turnos · {duracion / 60:.1f} min · voz {motor} · avisos: {avisos}"[:1500])
 
 
 def anadir_criterio():

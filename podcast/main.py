@@ -201,8 +201,8 @@ def main():
         except Exception as e:
             resultado_plan["error"] = f"{type(e).__name__}: {e}"[:300]
 
-    # los lunes, si la tarea de Claude ha dejado el informe de clases, va ese en lugar del Distinto Básico
-    segs_informe, av = informe.leer(token, hoy)
+    # sábados (clases) y lunes (entreno): si la tarea de Claude ha dejado el informe, va ese en lugar del Distinto Básico
+    segs_informe, bloque_informe, av = informe.leer(token, hoy)
     avisos += av
     hilo_plan = threading.Thread(target=buscar_plan, daemon=True)
     if not segs_informe:
@@ -218,6 +218,10 @@ def main():
             av.append(f"Candidatas: no se pudieron guardar ({type(e).__name__})")
     avisos += av
     diag += ["Fuentes del noticiario:"] + [f"  {l}" for l in (datos.get("diagnostico") or [])]
+    if bloque_informe == "entreno" and datos.get("interes") and not datos.get("alertas_sanitarias"):
+        # lunes con «Cómo va tu entreno» (≈ 5 min): sin temas de interés, para que el episodio dure lo de siempre
+        diag.append(f"Lunes con informe de entreno: fuera {len(datos['interes'])} temas de interés")
+        datos["interes"] = []
     util.log(f"Noticias: portada {len(datos['portada'])}, interés {len(datos['interes'])}, local {len(datos['local'])}")
 
     # 2) lo rápido: cumpleaños y festivos, agenda, tiempo
@@ -280,7 +284,7 @@ def main():
 
     plan, historial_planes = None, []
     if segs_informe:
-        diag.append(f"Informe de clases: {len(segs_informe)} turnos, en lugar del Distinto Básico")
+        diag.append(f"{guion.TITULOS.get(bloque_informe, 'Informe')}: {len(segs_informe)} turnos, en lugar del Distinto Básico")
     else:
         etapa("Distinto Básico")
         hilo_plan.join(timeout=max(5, config.PLAN_ESPERA_MAX - (time.time() - t0)))
