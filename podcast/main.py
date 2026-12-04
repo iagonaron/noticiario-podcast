@@ -237,6 +237,7 @@ def main():
     diag.append(f"Tiempo: {fuente_tiempo} · {len(horas)} horas")
 
     eventos, av = agenda.obtener(hoy)
+    calendarios_ok = not av
     avisos += av
     texto_agenda = agenda.texto_plantilla(eventos, av)
     diag.append(f"Agenda: hoy {len(eventos['hoy'])} · mañana {len(eventos['manana'])} · avisos {len(av)}")
@@ -273,7 +274,10 @@ def main():
         diag.append("Aviso de entradas: sí")
 
     texto_dias = ""
-    if token:
+    if calendarios_ok:   # calendarios leídos: los cumpleaños salen de ahí (eventos 🎂/💐/🎉 del calendario azul)
+        texto_dias = cumples.texto_nombres(eventos["senalados_hoy"], eventos["senalados_manana"])
+        diag.append(f"Cumpleaños (calendario): hoy {len(eventos['senalados_hoy'])} · mañana {len(eventos['senalados_manana'])}")
+    elif token:  # de reserva: la lista de Dropbox
         try:
             lista = dropbox.descargar(token, config.DROPBOX_CUMPLES)
             if lista is None:
