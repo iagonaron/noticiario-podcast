@@ -29,7 +29,7 @@ PROB_LLUVIA_FRANJA = 40     # % a partir del cual una hora cuenta como «puede l
 UV_PROTECCION = 3           # índice UV a partir del cual se recomienda protección solar
 
 # ---------------------------------------------------------------- guion
-REPARTO = {"distinto": 170}   # palabras del momento Distinto Básico (va aparte, después de las noticias)
+REPARTO = {"distinto": 190}   # palabras del momento Distinto Básico (va aparte, después de las noticias)
 # palabras por noticia de cada bloque: con 7 titulares, 3 locales y 3 de interés salen unos 12 minutos
 PALABRAS_POR_NOTICIA = {"titulares": 140, "local": 110, "interes": 150}
 # «low» = el guionista piensa menos y tarda la mitad, pero se queda corto de longitud; vacío = lo normal
@@ -111,7 +111,7 @@ DROPBOX_PLANES_CRITERIOS = "/Distinto Básico.txt"              # criterios de I
 DROPBOX_PLANES_ANADIDOS = "/Distinto Básico - añadidos.txt"   # más gustos de Iago, se suman a los criterios (opcional)
 DROPBOX_PLANES_DIVULGADORES = "/Distinto Básico - divulgadores.txt"  # gente y temas que le encantan (radar, opcional)
 DROPBOX_AVISO_ENTRADAS = "/Avisos de entradas/{fecha}.md"   # eventos grandes con meses de antelación (tarea de Claude)
-RADAR_DIAS = 75   # un evento de esa gente en Galicia se puede proponer con hasta este margen
+RADAR_DIAS = 180   # un aviso (o un evento de esa gente) en Galicia se puede proponer con hasta este margen
 DROPBOX_PLANES_HISTORIAL = "/Distinto Básico - propuestas.txt"  # lo ya propuesto, para no repetir
 DROPBOX_PLANES_GUARDADOS = "/Distinto Básico - propuestas.json"  # lo mismo entero, para recordarlo otro día
 DROPBOX_GIMNASIO_HOY = "/Gimnasio hoy.md"   # frase + tabla del gimnasio de hoy (la lee el correo de las 7:42)

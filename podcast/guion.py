@@ -383,39 +383,56 @@ def escribir(hoy_dt, noticias, plan=None):
     return segs, info
 
 
+def _cosas(plan):
+    """El plan principal y lo que va detrás («mas»: avisos, novedades, otro plan), sin datos técnicos."""
+    fuera = ("fuentes", "fuente", "modelo", "lectura", "recordatorio", "recordado", "propuesto", "segundos", "mas", "comer")
+    lista = [plan] + [p for p in (plan.get("mas") or []) if isinstance(p, dict)]
+    return [{k: v for k, v in p.items() if k not in fuera} for p in lista]
+
+
+def _recuerda(p):
+    """«Recuerda: …» al final de cada cosa (lo pidió Iago el 4-dic-2026: oye un evento y luego no recuerda la fecha)."""
+    cuando = str(p.get("cuando") or "").strip()
+    return f"Recuerda: {cuando}." if cuando else ""
+
+
 def _distinto_plantilla(plan, primera, numero):
-    """Por si la IA no responde: el plan contado con frases fijas, alternando voces."""
+    """Por si la IA no responde: cada cosa contada con frases fijas, alternando voces."""
     otra = "B" if primera == "A" else "A"
-    frases = [(primera, f"Y para terminar, el momento Distinto Básico: {plan.get('titulo')}."),
-              (otra, str(plan.get("que_es") or "")),
-              (primera, " ".join(x for x in (f"Es {plan['cuando']}" if plan.get("cuando") else "",
-                                              f"en {plan['lugar']}." if plan.get("lugar") else "") if x)),
-              (otra, " ".join(x for x in (f"Precio: {plan['precio']}." if plan.get("precio") else "",
-                                           f"Reserva: {plan['reserva']}." if plan.get("reserva") else "") if x))]
-    comer = plan.get("comer") if isinstance(plan.get("comer"), dict) else None
-    if comer and comer.get("nombre"):
-        frases.append((primera, f"Y para comer cerca, {comer['nombre']}" + (f": {comer['que']}." if comer.get("que") else ".")))
+    frases, voz = [(primera, "Y para terminar, el momento Distinto Básico.")], otra
+    for p in _cosas(plan):
+        texto = " ".join(x for x in (f"{p.get('titulo')}." if p.get("titulo") else "", str(p.get("que_es") or ""),
+                                     f"En {p['lugar']}." if p.get("lugar") else "",
+                                     (str(p["reserva"]).rstrip(".") + ".") if p.get("reserva") and p.get("tipo") == "aviso" else "",
+                                     _recuerda(p)) if x)
+        if texto:
+            frases.append((voz, texto))
+            voz = "B" if voz == "A" else "A"
     return [{"bloque": "distinto", "noticia": numero, "voz": v, "texto": t} for v, t in frases if t.strip()]
 
 
 def escribir_distinto(plan, primera, numero):
-    """El momento Distinto Básico en diálogo (llamada corta aparte). Devuelve (segmentos, modelo, avisos)."""
-    sistema = f"""Escribes el último bloque de un pódcast diario de noticias que escucha Iago en A Coruña: el «momento Distinto Básico», la propuesta de plan de hoy para él y su pareja, Laura.
-- Diálogo entre dos voces que se alternan, empezando por la voz {primera}: entre 4 y 6 turnos, unas {config.REPARTO['distinto']} palabras en total, cada turno de 45 palabras como mucho.
+    """El momento Distinto Básico en diálogo (llamada corta aparte). Devuelve (segmentos, modelo, avisos).
+    Desde el 4-dic-2026 (lo pidió Iago): dos o tres cosas breves (planes, avisos de fechas confirmadas que agotan
+    entradas, novedades veganas), sin montar la cena, y cada una acaba con «Recuerda: el día … a las …»."""
+    cosas = _cosas(plan)
+    sistema = f"""Escribes el último bloque de un pódcast diario de noticias que escucha Iago en A Coruña: el «momento Distinto Básico», con {len(cosas)} {"cosa" if len(cosas) == 1 else "cosas"} que les pueden interesar a él y a su pareja, Laura.
+- Diálogo entre dos voces que se alternan, empezando por la voz {primera}: unas {config.REPARTO['distinto']} palabras en total (no más), cada turno de 40 palabras como mucho. Breve y al grano.
 - El primer turno empieza exactamente con: «Y para terminar, el momento Distinto Básico.»
-- Cuenta: qué es (explicado a quien no lo conoce), cuándo y dónde, cuánto cuesta, si hay que reservar y con cuánta antelación, y dónde comer vegano cerca. Di por qué les puede gustar. Si en «visma» pone true, se puede decir que Visma, su perra, también puede ir.
-- Usa SOLO los datos que te paso: ni fechas, ni horas, ni precios, ni sitios inventados. Si un dato no viene, no lo digas. Las direcciones web no se leen.
+- Cuenta cada cosa en su orden, en uno o dos turnos: qué es (en una frase, para quien no lo conoce), cuándo y dónde, y lo práctico (precio, si hay que reservar; en un «aviso», sobre todo cuándo salen las entradas). Pasa de una a otra con naturalidad («y ojo, a mayores…», «y otra cosa…»).
+- Según el «tipo»: «plan» es algo que hacer; «aviso» es algo grande con fecha confirmada que agotará entradas (díselo como aviso, sin montar plan); «novedad» es un restaurante o plato vegano nuevo.
+- NO hables de dónde comer o cenar salvo que la cosa sea una novedad vegana.
+- AL FINAL de cada cosa con fecha, una frase propia que empiece por «Recuerda:» con el día y la hora tal como vienen en «cuando» (por ejemplo: «Recuerda: el viernes doce, a las ocho de la tarde.»). Si no hay fecha, no la pongas.
+- Usa SOLO los datos que te paso: ni fechas, ni horas, ni precios, ni sitios inventados. Si un dato no viene, no lo digas. Las direcciones web no se leen. Si en «visma» pone true, se puede decir que Visma, su perra, también puede ir.
 - Español de España, coloquial y natural, hablándole a Iago de tú (nunca «a Iago le…» en tercera persona); sin saludos, sin nombres de los presentadores, sin despedida. Cifras con letras.
 - Una pregunta la responde siempre la otra voz; nada de rellenos.
 - Salida: solo el JSON con «segmentos» (bloque «distinto», noticia {numero}, voz A o B, texto)."""
     if plan.get("recordatorio"):
-        sistema += ("\n- Hoy NO hay plan nuevo: es un RECORDATORIO de una propuesta de otro día que sigue en pie. "
+        sistema += ("\n- Hoy NO hay nada nuevo: es un RECORDATORIO de una propuesta de otro día que sigue en pie. "
                     "Dilo con naturalidad justo después de la primera frase (por ejemplo: «hoy no hemos encontrado "
                     "nada nuevo, pero ojo, que sigue en pie…») y céntrate en cuándo es y si hay que reservar. "
                     "El «cuando» ya viene dicho respecto a hoy: úsalo tal cual.")
-    datos = {k: v for k, v in plan.items() if k not in ("fuentes", "fuente", "modelo", "lectura", "recordatorio",
-                                                         "recordado", "propuesto", "segundos")}
-    usuario = "PROPUESTA (JSON):\n" + json.dumps(datos, ensure_ascii=False)
+    usuario = "COSAS (JSON, en orden):\n" + json.dumps(cosas, ensure_ascii=False)
     avisos = []
     for modelo in config.MODELOS_TEXTO[:3]:
         try:

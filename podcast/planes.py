@@ -184,20 +184,26 @@ def _pregunta(hoy, criterios, historial, urls, pistas=None):
     return f"""Hoy es {fecha} de {hoy.year}. Lee estas agendas de A Coruña y alrededores:
 {agendas}
 
-y elige TRES propuestas de plan para hoy o para los próximos días (tres eventos distintos, en sitios distintos), ordenadas de la que más te convence a la que menos, siguiendo estos criterios de Iago para su «Distinto Básico» (planes en pareja con Laura):
+y elige TRES cosas distintas que contarle hoy en su «Distinto Básico» (planes en pareja con Laura), ordenadas de la que más te convence a la que menos, siguiendo estos criterios de Iago:
 
 {criterios}
 
 {_texto_pistas(pistas)}YA PROPUESTOS (no repitas ninguno: ni el mismo evento ni el mismo lugar de actividad en al menos una semana; si puedes, tampoco el mismo sitio de comida):
 {ya}
 
+QUÉ PUEDE SER CADA UNA («tipo»)
+- "plan": algo que hacer hoy o en los próximos días (exposición, charla, concierto, espectáculo, actividad…). La primera, a ser posible, es un plan.
+- "aviso": algo GRANDE con fecha ya confirmada en Galicia que agotará entradas (un divulgador o artista de los que le gustan, un concierto muy demandado), aunque sea dentro de meses; lo importante es cuándo salen las entradas.
+- "novedad": un restaurante vegano nuevo o un plato vegano nuevo en una carta, SOLO si lo dice una de las páginas o una pista.
+- No hace falta proponer dónde comer o cenar: eso ya lo tienen controlado.
+
 CÓMO ELEGIR
 - Varía de un día para otro: unos días algo con fecha entre el {util.fecha_larga(dt.datetime.combine(desde, dt.time(8)))} y el {util.fecha_larga(dt.datetime.combine(hasta, dt.time(8)))} para lo que convenga sacar entradas o reservar con unos días de antelación; otros, algo de esta misma semana o de hoy que se pueda hacer sin organizar casi nada.
 - Usa SOLO lo que digan esas páginas para la fecha, la hora, el lugar, el precio y si hay que reservar. Si un dato no viene, pon null: no lo inventes. Antes algo sencillo y seguro que algo dudoso.
-- Para comer: SOLO uno de la lista de sitios que viene en los criterios (copia su nombre tal cual), el que esté más cerca del lugar de la actividad; di qué tiene vegano según la lista. Nunca te inventes un sitio: si no hay lista, pon "comer": null.
 
 Responde SOLO con un objeto JSON, sin texto antes ni después: {{"opciones": [propuesta 1, propuesta 2, propuesta 3]}}, y cada propuesta con estas claves:
-{{"titulo": "nombre del plan",
+{{"tipo": "plan, aviso o novedad",
+ "titulo": "nombre del plan, del evento o de la novedad",
  "que_es": "dos o tres frases: qué es, quién lo organiza y qué te encuentras",
  "por_que": "una frase: por qué les puede gustar a Iago y a Laura",
  "dia": "AAAA-MM-DD, o null si se puede hacer cualquier día de esta semana",
@@ -206,7 +212,6 @@ Responde SOLO con un objeto JSON, sin texto antes ni después: {{"opciones": [pr
  "lugar": "sitio y barrio o municipio",
  "precio": "precio para los dos, o «gratis»",
  "reserva": "si hay que reservar o sacar entradas: dónde y con cuánta antelación; si no, «no hace falta»",
- "comer": {{"nombre": "...", "donde": "dirección o zona", "que": "qué tienen vegano"}},
  "visma": "true si puede ir la perra, false si no",
  "fuente": "URL donde se confirma"}}"""
 
@@ -215,9 +220,10 @@ def _texto_pistas(pistas):
     if not pistas:
         return ""
     lineas = "\n".join(f"- {h['fecha']} · {h['titulo']} · {h['enlace']}" for h in pistas)
-    return ("PISTAS (noticias recientes que nombran a gente que les encanta junto a un sitio de Galicia; pueden ser "
-            "un evento con fecha o no serlo; ábrelas si te sirven y propón el evento solo si es en Galicia, aún no ha "
-            "pasado y lo confirmas en la página):\n" + lineas + "\n\n")
+    return ("PISTAS (noticias recientes que nombran a gente que les encanta junto a un sitio de Galicia, avisos de "
+            "entradas ya confirmados por otra búsqueda y novedades veganas; pueden ser un evento con fecha o no serlo; "
+            "ábrelas si te sirven y propón algo solo si es en Galicia, aún no ha pasado y lo confirmas):\n"
+            + lineas + "\n\n")
 
 
 def _de_divulgador(p, nombres):
@@ -236,7 +242,7 @@ def _valido(p, hoy, historial, nombres=None):
             d = dt.date.fromisoformat(str(p["dia"])[:10])
         except ValueError:
             return f"fecha rara: {p['dia']}"
-        margen = config.RADAR_DIAS if _de_divulgador(p, nombres) else 14
+        margen = config.RADAR_DIAS if (_de_divulgador(p, nombres) or str(p.get("tipo")) == "aviso") else 14
         if not hoy <= d <= hoy + dt.timedelta(days=margen):
             return f"fecha fuera de plazo: {d}"
     if p.get("hora") and not re.match(r"^\d{1,2}:\d{2}$", str(p["hora"])):
@@ -311,13 +317,16 @@ def _una(modelo, pregunta, hoy, criterios, historial, espera, nombres=None):
         m = re.search(r'"message"\s*:\s*"([^"]{0,160})', r.text)
         raise RuntimeError(f"HTTP {r.status_code}: {m.group(1) if m else r.text[:160]}")
     j = r.json()
-    plan, descartes, avisos = None, [], []
+    plan, descartes, avisos, buenas = None, [], [], []
     for opcion in _opciones(_texto_respuesta(j))[:3]:
         motivo = _valido(opcion, hoy, historial, nombres)
-        if not motivo:
-            plan = opcion
-            break
-        descartes.append(motivo)
+        if not motivo and _claves(opcion.get("titulo", "")) not in [_claves(b.get("titulo", "")) for b in buenas]:
+            buenas.append(opcion)
+        elif motivo:
+            descartes.append(motivo)
+    if buenas:            # la primera es «el plan»; las otras (avisos, novedades, otro plan) van detrás (4-dic-2026)
+        plan = buenas[0]
+        plan["mas"] = buenas[1:3]
     if not plan:
         raise Descartadas(f"propuestas descartadas ({'; '.join(descartes) or 'ninguna'})",
                           [str(o.get("titulo") or "")[:80] for o in _opciones(_texto_respuesta(j))[:3] if o.get("titulo")])
@@ -429,5 +438,47 @@ def recordatorio(hoy, guardadas):
 def linea_historial(hoy, plan):
     comer = plan.get("comer") or {}
     return " · ".join(str(x) for x in (hoy.isoformat(), plan.get("titulo"), plan.get("cuando") or plan.get("dia") or "",
-                                       plan.get("lugar") or "", f"comer: {comer.get('nombre', '')}",
+                                       plan.get("lugar") or "", f"comer: {comer['nombre']}" if comer.get("nombre") else "",
                                        plan.get("fuente") or "") if x)
+
+
+def todas(plan):
+    """El plan principal y lo que va detrás («mas»), cada uno sin la lista «mas»."""
+    if not plan:
+        return []
+    return [{k: v for k, v in plan.items() if k != "mas"}] + [p for p in (plan.get("mas") or []) if isinstance(p, dict)]
+
+
+def pistas_extra(token, hoy):
+    """Más pistas para el Distinto Básico (sin cupo): los avisos de entradas de las dos últimas semanas
+    (tarea «Avisos de entradas») y noticias de restaurantes o platos veganos nuevos en Coruña."""
+    from . import config, dropbox
+    from .noticias import _rss
+    import urllib.parse
+    out = []
+    for n in range(14):
+        d = hoy - dt.timedelta(days=n)
+        try:
+            datos = dropbox.descargar(token, config.DROPBOX_AVISO_ENTRADAS.format(fecha=d.isoformat()))
+        except Exception:
+            datos = None
+        if not datos:
+            continue
+        t = datos.decode("utf-8-sig", "replace")
+        detalle = t.split("## Detalle", 1)[-1].split("Avisados:", 1)[0]
+        url = re.search(r"https?://\S+", detalle)
+        out.append({"fecha": d.isoformat(), "titulo": "AVISO DE ENTRADAS: " + re.sub(r"\s+", " ", detalle).strip()[:700],
+                    "enlace": url.group(0).rstrip(").,") if url else ""})
+    try:
+        q = "(vegano OR vegana OR veganos) (Coruña OR Santiago) (restaurante OR carta OR abre) when:30d"
+        for it in _rss("https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&hl=es&gl=ES&ceid=ES:es",
+                       timeout=20)[:15]:
+            t = util.sin_tildes(it["titulo"] + " " + it["descripcion"]).lower()
+            if "vegan" in t and re.search(r"coru|santiago|compostela", t):
+                out.append({"fecha": it["fecha"].date().isoformat() if it.get("fecha") else "",
+                            "titulo": "NOVEDAD VEGANA: " + it["titulo"][:200], "enlace": it["enlace"]})
+                if sum(1 for o in out if o["titulo"].startswith("NOVEDAD")) >= 4:
+                    break
+    except Exception:
+        pass
+    return out

@@ -127,6 +127,7 @@ def plan_del_dia(token, hoy, diag, limite=None):
     historial = [l for l in (hist.decode("utf-8-sig", "replace").splitlines() if hist else []) if l.strip()]
     nombres, _ = planes.divulgadores(token)
     pistas = planes.radar(nombres, hoy) if nombres else []   # gente que le encanta, en noticias de Galicia (sin cupo)
+    pistas += planes.pistas_extra(token, hoy)                  # avisos de entradas recientes y novedades veganas
     plan, avisos = planes.proponer(hoy, criterios, historial, limite, nombres, pistas)
     diag.append(f"Distinto Básico: {'propuesta de ' + plan.get('modelo', '?') if plan else 'sin propuesta'} · "
                 f"{len(historial)} propuestas anteriores · radar: {len(pistas)} pistas de {len(nombres)} personas")
@@ -150,10 +151,11 @@ def apuntar_plan(token, hoy, plan, historial):
             if p.get("propuesto") == plan.get("propuesto") and p.get("titulo") == plan.get("titulo"):
                 p["recordado"] = hoy.isoformat()
     else:
-        lineas = historial + [planes.linea_historial(hoy, plan)]
+        cosas = planes.todas(plan)             # el plan y lo que va detrás (avisos, novedades…)
+        lineas = historial + [planes.linea_historial(hoy, p) for p in cosas]
         texto = "\n".join(lineas[-400:]) + "\n"
         dropbox.subir(token, config.DROPBOX_PLANES_HISTORIAL, texto.encode("utf-8-sig"))
-        guardadas.append(planes.para_guardar(hoy, plan))
+        guardadas += [planes.para_guardar(hoy, p) for p in cosas]
     dropbox.subir(token, config.DROPBOX_PLANES_GUARDADOS,
                   json.dumps(guardadas[-60:], ensure_ascii=False, indent=1).encode("utf-8"))
 
@@ -322,7 +324,7 @@ def main():
         segs_db, modelo_db, av = guion.escribir_distinto(plan, primera, numero)
         avisos += av
         segs += segs_db
-        info["plan_fuentes"] = [u for u in ([plan.get("fuente")] + plan.get("fuentes", [])) if u]
+        info["plan_fuentes"] = [u for u in ([p.get("fuente") for p in planes.todas(plan)] + plan.get("fuentes", [])) if u]
         diag.append(f"Distinto Básico (guion): {modelo_db} · {len(segs_db)} turnos")
     segs += segs_informe
     segs += guion.cierre(segs[-1]["voz"])

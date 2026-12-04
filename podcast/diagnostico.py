@@ -135,6 +135,7 @@ def planes():
     t0 = time.time()
     nombres, _ = pl.divulgadores(token)
     pistas = pl.radar(nombres, util.ahora().date()) if nombres else []
+    pistas += pl.pistas_extra(token, util.ahora().date())
     plan, avisos = pl.proponer(util.ahora().date(), criterios, historial,
                                limite=time.time() + config.PLAN_ESPERA_MAX - 15,   # como en el episodio
                                nombres=nombres, pistas=pistas)
