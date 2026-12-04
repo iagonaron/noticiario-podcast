@@ -262,6 +262,14 @@ def main():
         except Exception as e:
             avisos.append(f"Recordatorio diario: no se pudo leer ({type(e).__name__})")
 
+    texto_entradas = ""
+    try:
+        texto_entradas = informe.aviso_entradas(token, hoy)   # algo grande con entradas que vuelan
+    except Exception as e:
+        avisos.append(f"Aviso de entradas: no se pudo leer ({type(e).__name__})")
+    if texto_entradas:
+        diag.append("Aviso de entradas: sí")
+
     texto_dias = ""
     if token:
         try:
@@ -281,7 +289,7 @@ def main():
     etapa("guion")
     segs_ia, info = guion.escribir(ahora, datos)
     avisos += info.get("avisos", [])
-    inicio = guion.apertura(ahora) + lo_rapido([texto_recordatorio, texto_dias, texto_agenda, texto_gym, texto_tiempo], "B")
+    inicio = guion.apertura(ahora) + lo_rapido([texto_recordatorio, texto_entradas, texto_dias, texto_agenda, texto_gym, texto_tiempo], "B")
     segs = inicio + segs_ia
 
     plan, historial_planes = None, []

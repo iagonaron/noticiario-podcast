@@ -61,9 +61,13 @@
   Para añadir una línea sin tocar el fichero a mano: Diagnóstico `anadir_criterio` con `texto` (sin cupo; el texto sale en el registro público).
 - Divulgadores (4-dic-2026, lo pidió Iago): Dropbox /Distinto Básico - divulgadores.txt (una persona por línea, alias con «|»;
   «Temas: …»; SOLO en Dropbox) se suma a los criterios (`planes.leer_criterios`) y `planes.radar` busca en Google Noticias
-  (120 días, sin cupo) noticias que los nombren junto a un sitio de Galicia; van al guionista del plan como «PISTAS».
+  (120 días, sin cupo) noticias que los nombren junto a un sitio de Galicia (sin contar su propio nombre: «Santiago» Bilinkis); van al guionista del plan como «PISTAS».
   Un plan de esa gente vale con hasta `config.RADAR_DIAS` (75) días de margen (el resto, 14). También lee la agenda
   del MES de Quincemil (charlas y conferencias). Diagnóstico `radar` (sin cupo) → /Pruebas/Radar divulgadores.txt.
+- Avisos de entradas (4-dic-2026, lo pidió Iago: «que me entere con meses de antelación»): la tarea de Claude «Avisos de
+  entradas» (lunes y jueves 6:21) busca si viene a Galicia alguien de /Distinto Básico - divulgadores.txt o de
+  /Avisos de entradas/a quién vigilar.txt; si hay algo nuevo y confirmado, avisa al móvil y deja /Avisos de entradas/AAAA-MM-DD.md,
+  y el pódcast de ese día dice su «## Para el pódcast» en lo rápido, justo después del recordatorio (`informe.aviso_entradas`).
 - Informes escritos por Claude (`informe.py`), al final y EN LUGAR del Distinto Básico (que ese día ni se busca); turnos
   «Lucía: …» / «Martín: …» del apartado «## Para el pódcast»; si el fichero no está, día normal con Distinto Básico:
   · SÁBADOS «Cómo van tus clases» (bloque `informe`): Dropbox /Informe de clases/AAAA-MM-DD.md, de la tarea «Informe de

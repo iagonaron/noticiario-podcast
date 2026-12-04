@@ -66,3 +66,22 @@ def leer(token, hoy):
     if not segs:
         return [], None, [f"{nombre}: el fichero no trae turnos de Lucía/Martín (va el Distinto Básico)"]
     return segs, bloque, []
+
+
+def aviso_entradas(token, hoy):
+    """Aviso de entradas (tarea de Claude «Avisos de entradas», 4-dic-2026): si hoy hay fichero, el texto de su
+    apartado «## Para el pódcast» (una o dos frases, sin nombres de locutor), para decirlo en lo rápido. Si no, ""."""
+    if not token:
+        return ""
+    datos = dropbox.descargar(token, config.DROPBOX_AVISO_ENTRADAS.format(fecha=hoy.isoformat()))
+    if not datos:
+        return ""
+    dentro, frases = False, []
+    for linea in datos.decode("utf-8-sig", "replace").splitlines():
+        if linea.lstrip().startswith("#"):
+            dentro = bool(re.search(r"p[óo]dcast", linea, re.I))
+            continue
+        if dentro and linea.strip():
+            m = RE_TURNO.match(linea)
+            frases.append((m.group(2) if m and m.group(1) in ("Lucía", "Lucia", "Martín", "Martin") else linea).strip())
+    return " ".join(frases)[:900]

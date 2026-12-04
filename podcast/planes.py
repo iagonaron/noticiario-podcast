@@ -100,7 +100,10 @@ def radar(nombres, hoy, espera=20):
         propios = []
         for it in items[:20]:
             t = util.sin_tildes(it["titulo"] + " " + it["descripcion"]).lower()
-            if any(c in t for c in claves) and SITIOS_GALICIA.search(t):
+            sin_nombre = t
+            for c in claves:
+                sin_nombre = sin_nombre.replace(c, " ")
+            if any(c in t for c in claves) and SITIOS_GALICIA.search(sin_nombre):
                 propios.append({"nombre": alias[0], "titulo": it["titulo"][:200], "enlace": it["enlace"],
                                 "fecha": it["fecha"].date().isoformat() if it.get("fecha") else ""})
         propios.sort(key=lambda h: h["fecha"], reverse=True)
