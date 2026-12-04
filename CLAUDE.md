@@ -62,7 +62,7 @@
 - Divulgadores (4-dic-2026, lo pidió Iago): Dropbox /Distinto Básico - divulgadores.txt, más « 2.txt», « 3.txt»… si existen (una persona por línea, alias con «|»;
   «Temas: …»; SOLO en Dropbox) se suma a los criterios (`planes.leer_criterios`) y `planes.radar` busca en Google Noticias
   (120 días, sin cupo) noticias que los nombren junto a un sitio de Galicia (sin contar su propio nombre: «Santiago» Bilinkis); van al guionista del plan como «PISTAS».
-  Un plan de esa gente vale con hasta `config.RADAR_DIAS` (75) días de margen (el resto, 14). También lee la agenda
+  Un plan de esa gente (o un «aviso») vale con hasta `config.RADAR_DIAS` (180) días de margen (el resto, 14). También lee la agenda
   del MES de Quincemil (charlas y conferencias). Diagnóstico `radar` (sin cupo) → /Pruebas/Radar divulgadores.txt.
 - Distinto Básico en 2-3 cosas (4-dic-2026, lo pidió Iago): ya no se monta el plan con la cena. Gemini da tres opciones con
   «tipo» (plan · aviso de algo grande con fecha confirmada que agota entradas, hasta `RADAR_DIAS` = 180 días · novedad vegana);
@@ -72,7 +72,7 @@
   Cada cosa se apunta en el historial (no se repite) y en propuestas.json (se puede recordar otro día).
 - Avisos de entradas (4-dic-2026, lo pidió Iago: «que me entere con meses de antelación»): la tarea de Claude «Avisos de
   entradas» (lunes y jueves 6:21) busca si viene a Galicia alguien de /Distinto Básico - divulgadores*.txt o de
-  /Avisos de entradas/a quién vigilar*.txt (o un concierto grande que agote entradas); si hay algo nuevo y confirmado, avisa al móvil y deja /Avisos de entradas/AAAA-MM-DD.md,
+  /Avisos de entradas/a quién vigilar*.txt (o un concierto grande que agote entradas) en redes (Instagram), recintos, ticketeras y prensa local, no en YouTube; si hay algo nuevo y confirmado, avisa al móvil y deja /Avisos de entradas/AAAA-MM-DD.md,
   y el pódcast de ese día dice su «## Para el pódcast» en lo rápido, justo después del recordatorio (`informe.aviso_entradas`).
 - Informes escritos por Claude (`informe.py`), al final y EN LUGAR del Distinto Básico (que ese día ni se busca); turnos
   «Lucía: …» / «Martín: …» del apartado «## Para el pódcast»; si el fichero no está, día normal con Distinto Básico:
