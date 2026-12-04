@@ -49,7 +49,7 @@ def leer_criterios(token):
         texto += ("\n\nGENTE Y TEMAS QUE LES ENCANTAN (prioridad alta): si alguna de estas personas, u otra parecida "
                   "de divulgación, da una charla, un espectáculo o un directo cerca, propónlo aunque sea con semanas de "
                   "antelación (di cuándo sacar entradas). ZONA, por prioridad: primero A Coruña ciudad; luego Narón "
-                  "y Santiago; el resto de la provincia de A Coruña, sin más; fuera de la provincia (Vigo, Lugo…) "
+                  "(SOLO de viernes a domingo) y Santiago; el resto de la provincia de A Coruña, sin más; fuera de la provincia (Vigo, Lugo…) "
                   "solo si es algo muy gordo. "
                   "Gente: " + ("; ".join(" o ".join(n) for n in nombres) or "—") + ". "
                   "También les interesan mucho las charlas, documentales, actos y actividades de estos temas: "
@@ -195,7 +195,7 @@ y elige TRES cosas distintas que contarle hoy en su «Distinto Básico» (planes
 
 QUÉ PUEDE SER CADA UNA («tipo»)
 - "plan": algo que hacer hoy o en los próximos días (exposición, charla, concierto, espectáculo, actividad…). La primera, a ser posible, es un plan.
-- "aviso": algo GRANDE con fecha ya confirmada en la provincia de A Coruña (prioridad Coruña ciudad, luego Narón y Santiago; fuera de la provincia solo si es muy gordo) que agotará entradas (un divulgador o artista de los que le gustan, un concierto muy demandado), aunque sea dentro de meses; lo importante es cuándo salen las entradas.
+- "aviso": algo GRANDE con fecha ya confirmada en la provincia de A Coruña (prioridad Coruña ciudad, luego Narón —solo de viernes a domingo— y Santiago; fuera de la provincia solo si es muy gordo) que agotará entradas (un divulgador o artista de los que le gustan, un concierto muy demandado), aunque sea dentro de meses; lo importante es cuándo salen las entradas.
 - "novedad": un restaurante vegano nuevo o un plato vegano nuevo en una carta, SOLO si lo dice una de las páginas o una pista.
 - No hace falta proponer dónde comer o cenar: eso ya lo tienen controlado.
 
