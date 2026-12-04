@@ -1,6 +1,7 @@
 """Cumpleaños y días señalados, al principio del programa (plantilla fija, sin IA).
 
-La lista vive en `Cumpleaños.txt` dentro de la carpeta del pódcast en Dropbox (si no está,
+Desde el 4-dic-2026 la fuente es el calendario azul de Iago (eventos 🎂/💐/🎉, ver agenda.MARCAS_SENALADO).
+De reserva, si algún calendario no se pudo leer, la lista `Cumpleaños.txt` dentro de la carpeta del pódcast en Dropbox (si no está,
 se usa la copia del repositorio, `cumpleanos.txt`). Formato, el mismo en que la escribió Iago:
 
     Marzo
@@ -111,6 +112,12 @@ def texto(entradas, hoy):
     hoy_n = [e["nombre"] for e in entradas if _fecha(e, hoy.year) == hoy]
     man = hoy + dt.timedelta(days=1)
     man_n = [e["nombre"] for e in entradas if _fecha(e, man.year) == man]
+    return texto_nombres(hoy_n, man_n)
+
+
+def texto_nombres(hoy_n, man_n):
+    """Desde 4-dic-2026 los nombres salen del calendario azul (agenda.obtener → senalados_hoy / senalados_manana);
+    la lista de Dropbox queda solo de reserva, si algún calendario no se pudo leer."""
     partes = []
     if hoy_n:
         t = ". ".join(_frase(hoy_n, "hoy")) + "."
