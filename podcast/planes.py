@@ -48,9 +48,10 @@ def leer_criterios(token):
     if nombres or temas:
         texto += ("\n\nGENTE Y TEMAS QUE LES ENCANTAN (prioridad alta): si alguna de estas personas, u otra parecida "
                   "de divulgación, da una charla, un espectáculo o un directo cerca, propónlo aunque sea con semanas de "
-                  "antelación (di cuándo sacar entradas). ZONA, por prioridad: primero A Coruña ciudad; luego Narón "
-                  "(SOLO de viernes a domingo) y Santiago; el resto de la provincia de A Coruña, sin más; fuera de la provincia (Vigo, Lugo…) "
-                  "solo si es algo muy gordo. "
+                  "antelación (di cuándo sacar entradas). ZONA para ESTA GENTE, por prioridad: primero A Coruña ciudad; luego "
+                  "Narón (SOLO de viernes a domingo) y Santiago; el resto de la provincia de A Coruña, sin más; fuera de la "
+                  "provincia (Vigo, Lugo…) solo si es algo muy gordo. TODO LO DEMÁS (planes, otros conciertos, novedades): "
+                  "solo en A Coruña y alrededores (Oleiros, Arteixo, Culleredo…). "
                   "Gente: " + ("; ".join(" o ".join(n) for n in nombres) or "—") + ". "
                   "También les interesan mucho las charlas, documentales, actos y actividades de estos temas: "
                   + (", ".join(temas) or "ciencia") + ".")
@@ -195,7 +196,7 @@ y elige TRES cosas distintas que contarle hoy en su «Distinto Básico» (planes
 
 QUÉ PUEDE SER CADA UNA («tipo»)
 - "plan": algo que hacer hoy o en los próximos días (exposición, charla, concierto, espectáculo, actividad…). La primera, a ser posible, es un plan.
-- "aviso": algo GRANDE con fecha ya confirmada en la provincia de A Coruña (prioridad Coruña ciudad, luego Narón —solo de viernes a domingo— y Santiago; fuera de la provincia solo si es muy gordo) que agotará entradas (un divulgador o artista de los que le gustan, un concierto muy demandado), aunque sea dentro de meses; lo importante es cuándo salen las entradas.
+- "aviso": algo GRANDE con fecha ya confirmada que agotará entradas: en A Coruña y alrededores; fuera de ahí (Narón solo de viernes a domingo, Santiago, resto de la provincia) SOLO si es de la gente que les encanta (un divulgador o artista de los que le gustan, un concierto muy demandado), aunque sea dentro de meses; lo importante es cuándo salen las entradas.
 - "novedad": un restaurante vegano nuevo o un plato vegano nuevo en una carta, SOLO si lo dice una de las páginas o una pista.
 - No hace falta proponer dónde comer o cenar: eso ya lo tienen controlado.
 
@@ -224,7 +225,7 @@ def _texto_pistas(pistas):
     lineas = "\n".join(f"- {h['fecha']} · {h['titulo']} · {h['enlace']}" for h in pistas)
     return ("PISTAS (noticias recientes que nombran a gente que les encanta junto a un sitio de Galicia, avisos de "
             "entradas ya confirmados por otra búsqueda y novedades veganas; pueden ser un evento con fecha o no serlo; "
-            "ábrelas si te sirven y propón algo solo si es en la provincia de A Coruña (o algo muy gordo en otra parte de Galicia), aún no ha pasado y lo confirmas):\n"
+            "ábrelas si te sirven y propón algo solo si es en A Coruña y alrededores, o fuera de ahí si es de la gente que les encanta, aún no ha pasado y lo confirmas):\n"
             + lineas + "\n\n")
 
 
