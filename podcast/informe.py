@@ -19,7 +19,8 @@ RE_TURNO = re.compile(r"^\s*(?:[-*]\s*)?\**\s*([^\W\d_]+)\s*\**\s*:\s*\**\s*(.+?
 
 # día de la semana (lunes = 0) → (ruta en Dropbox, bloque del guion, nombre para los avisos)
 INFORMES = {
-    5: (config.DROPBOX_INFORME_CLASES, "informe", "Informe de clases"),
+    # 5 (sábados, «Cómo van tus clases»): QUITADO el 4-dic-2026 por protección de datos (lo pidió Iago):
+    # el pódcast ya no lee ningún informe de clases ni datos de alumnos. No volver a activarlo sin que él lo pida.
     0: (config.DROPBOX_INFORME_ENTRENO, "entreno", "Informe de entreno"),
 }
 

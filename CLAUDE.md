@@ -76,13 +76,14 @@
   y el pódcast de ese día dice su «## Para el pódcast» en lo rápido, justo después del recordatorio (`informe.aviso_entradas`).
 - Informes escritos por Claude (`informe.py`), al final y EN LUGAR del Distinto Básico (que ese día ni se busca); turnos
   «Lucía: …» / «Martín: …» del apartado «## Para el pódcast»; si el fichero no está, día normal con Distinto Básico:
-  · SÁBADOS «Cómo van tus clases» (bloque `informe`): Dropbox /Informe de clases/AAAA-MM-DD.md, de la tarea «Informe de
-    clases del sábado» (6:31, Supabase; semana de lunes a viernes frente a la anterior). Hasta el 3-dic-2026 iba los lunes.
+  · «Cómo van tus clases» (sábados): DESACTIVADO el 4-dic-2026 por protección de datos (lo pidió Iago): ni la tarea
+    «Informe de clases del sábado» (apagada) ni el código (`informe.INFORMES` sin el sábado) leen datos de alumnos para el
+    pódcast. No reactivar sin que él lo pida.
   · LUNES «Cómo va tu entreno» (bloque `entreno`, ≈ 5 min, 3-dic-2026): /Informe de entreno/AAAA-MM-DD.md, de la tarea
     «Informe de entreno del lunes» (5:41; últimos 7 días, con estudios científicos sin repetir: lista en Dropbox
     /Informe de entreno/estudios usados.md + «Estudios citados» de cada informe). Ese lunes, además, SIN temas de
     interés (salvo alertas sanitarias), para que el episodio siga en 12-13 min.
-  Oírlo suelto: Diagnóstico `informe` (`fecha` = un sábado o un lunes; gasta ~2-4 peticiones de voz) → /Pruebas/<nombre> (prueba).mp3.
+  Oírlo suelto: Diagnóstico `informe` (`fecha` = un lunes; gasta ~2-4 peticiones de voz) → /Pruebas/<nombre> (prueba).mp3.
 - Recordatorio diario (12-nov-2026, lo pidió Iago): justo después de «Hoy es…», la voz B dice una frase de Dropbox
   /Recordatorio diario.txt (una por línea, # = comentario; rota por días; `main.recordatorio_del_dia`). El texto vive
   SOLO en Dropbox (es personal); si el fichero no está o no tiene frases, no se dice nada.

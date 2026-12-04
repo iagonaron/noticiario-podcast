@@ -537,7 +537,7 @@ def informe_audio():
     fecha = (os.environ.get("FECHA") or "").strip()
     hoy = dt.date.fromisoformat(fecha) if fecha else util.ahora().date()
     if hoy.weekday() not in informe.INFORMES:
-        nota("Informe", f"{hoy} no es día de informe (sábado: clases · lunes: entreno)", "warning")
+        nota("Informe", f"{hoy} no es día de informe (lunes: entreno)", "warning")
         return
     plantilla, bloque, nombre = informe.INFORMES[hoy.weekday()]
     datos = dropbox.descargar(token, informe.ruta(hoy))
