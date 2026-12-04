@@ -75,8 +75,23 @@ def _eventos_del_dia(cal, dia):
     return salida
 
 
+# Cumpleaños y días señalados (Iago, 4-dic-2026): viven en su calendario azul como eventos de todo el día con
+# 🎂 (cumpleaños), 💐 (día del padre/madre) o 🎉 (santos) delante. No se leen como agenda: los dice cumples.py
+# al principio («Mañana es el cumpleaños de…», y el mismo día «Hoy es el cumpleaños de…»).
+MARCAS_SENALADO = ("🎂", "💐", "🎉")
+
+
+def es_senalado(e):
+    return e.get("todo_dia") and (e.get("titulo") or "").lstrip().startswith(MARCAS_SENALADO)
+
+
+def nombre_senalado(e):
+    return util.sin_emojis(e.get("titulo") or "").strip()
+
+
 def obtener(hoy):
-    """→ ({'hoy': [...], 'manana': [...]}, problemas). Cada evento: min, todo_dia, titulo, hora."""
+    """→ ({'hoy': [...], 'manana': [...], 'senalados_hoy': [nombres], 'senalados_manana': [nombres]}, problemas).
+    Cada evento: min, todo_dia, titulo, hora. Los cumpleaños y días señalados van aparte (ver MARCAS_SENALADO)."""
     urls = _urls()
     if not urls:
         return {"hoy": [], "manana": []}, ["No hay calendarios configurados (secreto CALENDARIOS_ICS vacío)."]
@@ -97,7 +112,11 @@ def obtener(hoy):
             # sin la dirección ni el contenido: el repositorio y sus registros son públicos
             detalle = str(e) if isinstance(e, RuntimeError) and "://" not in str(e) else type(e).__name__
             problemas.append(f"Calendario {n}: no se pudo leer ({detalle[:120]})")
-    for lista in res.values():
+    for clave in dias:
+        res["senalados_" + clave] = [nombre_senalado(e) for e in res[clave] if es_senalado(e)]
+        res[clave] = [e for e in res[clave] if not es_senalado(e)]
+    for clave in dias:
+        lista = res[clave]
         lista.sort(key=lambda e: (-1 if e["todo_dia"] else e["min"]))
         for e in lista:
             e["hora"] = None if e["min"] is None else f"{e['min'] // 60:02d}:{e['min'] % 60:02d}"
