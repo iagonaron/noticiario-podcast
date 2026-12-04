@@ -59,6 +59,11 @@
   taquilla.com además de planomato). Sus gustos van en Dropbox /Distinto Básico - añadidos.txt, que `planes.leer_criterios`
   suma a /Distinto Básico.txt (el conector de Dropbox no puede sobrescribir: lo nuevo, mejor en «añadidos»).
   Para añadir una línea sin tocar el fichero a mano: Diagnóstico `anadir_criterio` con `texto` (sin cupo; el texto sale en el registro público).
+- Divulgadores (4-dic-2026, lo pidió Iago): Dropbox /Distinto Básico - divulgadores.txt (una persona por línea, alias con «|»;
+  «Temas: …»; SOLO en Dropbox) se suma a los criterios (`planes.leer_criterios`) y `planes.radar` busca en Google Noticias
+  (120 días, sin cupo) noticias que los nombren junto a un sitio de Galicia; van al guionista del plan como «PISTAS».
+  Un plan de esa gente vale con hasta `config.RADAR_DIAS` (75) días de margen (el resto, 14). También lee la agenda
+  del MES de Quincemil (charlas y conferencias). Diagnóstico `radar` (sin cupo) → /Pruebas/Radar divulgadores.txt.
 - Informes escritos por Claude (`informe.py`), al final y EN LUGAR del Distinto Básico (que ese día ni se busca); turnos
   «Lucía: …» / «Martín: …» del apartado «## Para el pódcast»; si el fichero no está, día normal con Distinto Básico:
   · SÁBADOS «Cómo van tus clases» (bloque `informe`): Dropbox /Informe de clases/AAAA-MM-DD.md, de la tarea «Informe de

@@ -133,8 +133,11 @@ def planes():
     hist = dropbox.descargar(token, config.DROPBOX_PLANES_HISTORIAL)
     historial = [l for l in (hist.decode("utf-8-sig", "replace").splitlines() if hist else []) if l.strip()]
     t0 = time.time()
+    nombres, _ = pl.divulgadores(token)
+    pistas = pl.radar(nombres, util.ahora().date()) if nombres else []
     plan, avisos = pl.proponer(util.ahora().date(), criterios, historial,
-                               limite=time.time() + config.PLAN_ESPERA_MAX - 15)   # como en el episodio
+                               limite=time.time() + config.PLAN_ESPERA_MAX - 15,   # como en el episodio
+                               nombres=nombres, pistas=pistas)
     if plan:
         dropbox.subir(token, "/Pruebas/plan de prueba.json", json.dumps(plan, ensure_ascii=False, indent=1).encode("utf-8-sig"))
     nota("Distinto Básico", f"{time.time() - t0:.0f}s · {'propuesta OK en ' + str(plan.get('segundos')) + ' s' if plan else 'sin propuesta'} · "
@@ -566,6 +569,22 @@ def anadir_criterio():
     nota("Añadir criterio", f"añadida 1 línea ({len(texto)} caracteres) · el fichero tenía {len(actual)} caracteres")
 
 
+def radar():
+    """Radar de divulgadores del Distinto Básico (Google Noticias, sin cupo): qué noticias de Galicia nombran a la
+    gente de Dropbox «Distinto Básico - divulgadores.txt». El detalle, a Dropbox /Pruebas/Radar divulgadores.txt
+    (privado); aquí solo cuántas."""
+    from . import planes as pl, dropbox, util
+    token = dropbox.token_acceso()
+    nombres, temas = pl.divulgadores(token)
+    t0 = time.time()
+    pistas = pl.radar(nombres, util.ahora().date()) if nombres else []
+    lineas = [f"Radar del {util.ahora():%Y-%m-%d %H:%M} · {len(nombres)} personas · temas: {', '.join(temas)}", ""]
+    lineas += [f"{h['fecha']} · {h['nombre']} · {h['titulo']}\n   {h['enlace']}" for h in pistas] or ["(nada)"]
+    lineas += ["", "Buscadas: " + "; ".join(" | ".join(a) for a in nombres)]
+    dropbox.subir(token, "/Pruebas/Radar divulgadores.txt", "\n".join(lineas).encode("utf-8-sig"))
+    nota("Radar", f"{len(nombres)} personas · {len(pistas)} pistas · {time.time() - t0:.0f}s")
+
+
 def calendarios():
     """Qué calendarios lee el pódcast (nombre de cada dirección iCal del secreto) y cuántos eventos dan hoy y
     mañana, a Dropbox /Pruebas/Calendarios.txt (privado). Aquí solo cuántos. Sin cupo."""
@@ -920,6 +939,6 @@ if __name__ == "__main__":
              "fuentes_galicia": fuentes_galicia, "galicia": galicia, "pronuncia": pronuncia,
              "fricativas": fricativas, "pausas": pausas,
              "historia": historia, "tiempo": tiempo, "planes_tiempos": planes_tiempos,
-             "agenda_caracteres": agenda_caracteres, "calendarios": calendarios, "anadir_criterio": anadir_criterio, "informe": informe_audio, "pagina": pagina, "gimnasio": gimnasio}[prueba]()
+             "agenda_caracteres": agenda_caracteres, "calendarios": calendarios, "radar": radar, "anadir_criterio": anadir_criterio, "informe": informe_audio, "pagina": pagina, "gimnasio": gimnasio}[prueba]()
         except Exception as e:
             nota(f"Diagnóstico {prueba}", traceback.format_exc()[-1500:], "warning")

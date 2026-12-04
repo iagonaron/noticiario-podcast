@@ -34,8 +34,8 @@ MESES_URL = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "ag
 
 
 def leer_criterios(token):
-    """Los criterios de Iago (Dropbox «Distinto Básico.txt») más, si existe, «Distinto Básico - añadidos.txt».
-    None si no está el principal."""
+    """Los criterios de Iago (Dropbox «Distinto Básico.txt») más, si existe, «Distinto Básico - añadidos.txt» y
+    la gente y los temas de «Distinto Básico - divulgadores.txt». None si no está el principal."""
     from . import config, dropbox
     crit = dropbox.descargar(token, config.DROPBOX_PLANES_CRITERIOS)
     if not crit:
@@ -44,7 +44,77 @@ def leer_criterios(token):
     extra = dropbox.descargar(token, config.DROPBOX_PLANES_ANADIDOS)
     if extra:
         texto += "\n\n" + extra.decode("utf-8-sig", "replace")
+    nombres, temas = divulgadores(token)
+    if nombres or temas:
+        texto += ("\n\nGENTE Y TEMAS QUE LES ENCANTAN (prioridad alta): si alguna de estas personas, u otra parecida "
+                  "de divulgación, da una charla, un espectáculo o un directo en Galicia, sobre todo en la provincia de "
+                  "A Coruña, propónlo el primero aunque sea con semanas de antelación (di cuándo sacar entradas). "
+                  "Gente: " + ("; ".join(" o ".join(n) for n in nombres) or "—") + ". "
+                  "También les interesan mucho las charlas, documentales, actos y actividades de estos temas: "
+                  + (", ".join(temas) or "ciencia") + ".")
     return texto
+
+
+def divulgadores(token):
+    """De Dropbox «Distinto Básico - divulgadores.txt»: ([[nombre, alias…], …], [temas]).
+    Una persona por línea (alias separados por «|»); la línea «Temas: a, b, c» da los temas; # = comentario."""
+    from . import config, dropbox
+    try:
+        datos = dropbox.descargar(token, config.DROPBOX_PLANES_DIVULGADORES)
+    except Exception:
+        datos = None
+    nombres, temas = [], []
+    for l in (datos.decode("utf-8-sig", "replace").splitlines() if datos else []):
+        l = l.strip().lstrip("-• ").strip()
+        if not l or l.startswith("#"):
+            continue
+        if l.lower().startswith("temas:"):
+            temas += [t.strip() for t in l.split(":", 1)[1].split(",") if t.strip()]
+        else:
+            alias = [a.strip() for a in l.split("|") if len(a.strip()) >= 4]
+            if alias:
+                nombres.append(alias)
+    return nombres, temas
+
+
+SITIOS_GALICIA = re.compile(r"coru|galicia|galega|gallega|santiago|compostela|vigo|ferrol|lugo|ourense|pontevedra|"
+                            r"oleiros|arteixo|culleredo|betanzos|carballo|narón|naron|palexco|coliseum")
+
+
+def radar(nombres, hoy, espera=20):
+    """Noticias de los últimos meses que nombran a esa gente junto a un sitio de Galicia (Google Noticias, sin cupo):
+    [{'nombre', 'titulo', 'fecha', 'enlace'}], lo más reciente primero, como mucho 2 por persona y 10 en total."""
+    import urllib.parse
+    from .noticias import _rss
+    hallado, cerrojo = [], threading.Lock()
+
+    def uno(alias):
+        q = "(" + " OR ".join(f'"{a}"' for a in alias) + ") (Coruña OR Galicia OR Santiago OR Vigo OR Ferrol " \
+            "OR Lugo OR Ourense OR Pontevedra) when:120d"
+        url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&hl=es&gl=ES&ceid=ES:es"
+        try:
+            items = _rss(url, timeout=espera)
+        except Exception:
+            return
+        claves = [util.sin_tildes(a).lower() for a in alias]
+        propios = []
+        for it in items[:20]:
+            t = util.sin_tildes(it["titulo"] + " " + it["descripcion"]).lower()
+            if any(c in t for c in claves) and SITIOS_GALICIA.search(t):
+                propios.append({"nombre": alias[0], "titulo": it["titulo"][:200], "enlace": it["enlace"],
+                                "fecha": it["fecha"].date().isoformat() if it.get("fecha") else ""})
+        propios.sort(key=lambda h: h["fecha"], reverse=True)
+        with cerrojo:
+            hallado.extend(propios[:2])
+
+    hilos = [threading.Thread(target=uno, args=(a,), daemon=True) for a in nombres]
+    for h in hilos:
+        h.start()
+    fin = time.time() + espera + 5
+    for h in hilos:
+        h.join(max(0.1, fin - time.time()))
+    with cerrojo:
+        return sorted(hallado, key=lambda h: h["fecha"], reverse=True)[:10]
 
 
 def fuentes_del_dia(hoy):
@@ -57,6 +127,8 @@ def fuentes_del_dia(hoy):
     meses[luego.month] = luego.year
     for mes, anio in meses.items():
         urls.append(f"https://www.laganzua.net/conciertos/coruna/{MESES_URL[mes - 1]}-{anio}")
+    for mes, anio in meses.items():   # la agenda del mes, con charlas y conferencias (4-dic-2026)
+        urls.append(f"https://www.elespanol.com/quincemil/servicios/agenda/mes/{mes}-{anio}")
     urls.append("https://planomato.com/es/a-coruna")
     urls.append("https://www.taquilla.com/espectaculos/humor-monologos/a-coruna")   # monólogos (14-nov-2026)
     return urls
@@ -93,7 +165,7 @@ def _opciones(texto):
     return [j]
 
 
-def _pregunta(hoy, criterios, historial, urls):
+def _pregunta(hoy, criterios, historial, urls, pistas=None):
     fecha = util.fecha_larga(dt.datetime.combine(hoy, dt.time(8)))
     desde, hasta = hoy + dt.timedelta(days=2), hoy + dt.timedelta(days=9)
     ya = "\n".join(f"- {l}" for l in historial[-25:]) or "- (ninguno todavía)"
@@ -105,7 +177,7 @@ y elige TRES propuestas de plan para hoy o para los próximos días (tres evento
 
 {criterios}
 
-YA PROPUESTOS (no repitas ninguno: ni el mismo evento ni el mismo lugar de actividad en al menos una semana; si puedes, tampoco el mismo sitio de comida):
+{_texto_pistas(pistas)}YA PROPUESTOS (no repitas ninguno: ni el mismo evento ni el mismo lugar de actividad en al menos una semana; si puedes, tampoco el mismo sitio de comida):
 {ya}
 
 CÓMO ELEGIR
@@ -128,7 +200,21 @@ Responde SOLO con un objeto JSON, sin texto antes ni después: {{"opciones": [pr
  "fuente": "URL donde se confirma"}}"""
 
 
-def _valido(p, hoy, historial):
+def _texto_pistas(pistas):
+    if not pistas:
+        return ""
+    lineas = "\n".join(f"- {h['fecha']} · {h['titulo']} · {h['enlace']}" for h in pistas)
+    return ("PISTAS (noticias recientes que nombran a gente que les encanta junto a un sitio de Galicia; pueden ser "
+            "un evento con fecha o no serlo; ábrelas si te sirven y propón el evento solo si es en Galicia, aún no ha "
+            "pasado y lo confirmas en la página):\n" + lineas + "\n\n")
+
+
+def _de_divulgador(p, nombres):
+    todo = util.sin_tildes(" ".join(str(p.get(k) or "") for k in ("titulo", "que_es", "por_que"))).lower()
+    return any(util.sin_tildes(a).lower() in todo for alias in (nombres or []) for a in alias)
+
+
+def _valido(p, hoy, historial, nombres=None):
     if not isinstance(p, dict) or not str(p.get("titulo") or "").strip() or not str(p.get("que_es") or "").strip():
         return "faltan el título o la descripción"
     todo = " ".join(str(v) for v in p.values() if isinstance(v, (str, int, float)))
@@ -139,7 +225,8 @@ def _valido(p, hoy, historial):
             d = dt.date.fromisoformat(str(p["dia"])[:10])
         except ValueError:
             return f"fecha rara: {p['dia']}"
-        if not hoy <= d <= hoy + dt.timedelta(days=14):
+        margen = config.RADAR_DIAS if _de_divulgador(p, nombres) else 14
+        if not hoy <= d <= hoy + dt.timedelta(days=margen):
             return f"fecha fuera de plazo: {d}"
     if p.get("hora") and not re.match(r"^\d{1,2}:\d{2}$", str(p["hora"])):
         p["hora"] = None
@@ -201,7 +288,7 @@ def _vetadas(titulos):
             "(ni el mismo evento con otro nombre): " + "; ".join(titulos[-9:]) + ".")
 
 
-def _una(modelo, pregunta, hoy, criterios, historial, espera):
+def _una(modelo, pregunta, hoy, criterios, historial, espera, nombres=None):
     """Una petición a un modelo: devuelve (plan, avisos) o lanza una excepción."""
     t0 = time.time()
     r = requests.post(URL.format(modelo=modelo), timeout=espera,
@@ -215,7 +302,7 @@ def _una(modelo, pregunta, hoy, criterios, historial, espera):
     j = r.json()
     plan, descartes, avisos = None, [], []
     for opcion in _opciones(_texto_respuesta(j))[:3]:
-        motivo = _valido(opcion, hoy, historial)
+        motivo = _valido(opcion, hoy, historial, nombres)
         if not motivo:
             plan = opcion
             break
@@ -242,7 +329,7 @@ def _una(modelo, pregunta, hoy, criterios, historial, espera):
     return plan, avisos
 
 
-def proponer(hoy, criterios, historial, limite=None):
+def proponer(hoy, criterios, historial, limite=None, nombres=None, pistas=None):
     """Devuelve (plan o None, avisos). El plan es un diccionario listo para el guionista.
 
     Cuando Gemini está saturado, una petición puede tardar cuatro minutos en contestar que no puede
@@ -252,7 +339,7 @@ def proponer(hoy, criterios, historial, limite=None):
     avisos = []
     if not criterios or not os.environ.get("GEMINI_API_KEY"):
         return None, ["Distinto Básico: faltan los criterios o la clave de Gemini"]
-    pregunta = _pregunta(hoy, criterios, historial, fuentes_del_dia(hoy))
+    pregunta = _pregunta(hoy, criterios, historial, fuentes_del_dia(hoy), pistas)
     limite = limite or (time.time() + 330)
     cola = queue.Queue()
     turno = list(config.MODELOS_PLANES) * 2          # la saturación suele ser pasajera: segunda vuelta
@@ -261,7 +348,7 @@ def proponer(hoy, criterios, historial, limite=None):
     def pedir(modelo, espera, extra):
         t0 = time.time()
         try:
-            plan, av = _una(modelo, pregunta + extra, hoy, criterios, historial, espera)
+            plan, av = _una(modelo, pregunta + extra, hoy, criterios, historial, espera, nombres)
             cola.put((modelo, plan, av, None, time.time() - t0))
         except Exception as e:
             cola.put((modelo, None, [], e, time.time() - t0))

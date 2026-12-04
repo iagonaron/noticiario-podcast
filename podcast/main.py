@@ -125,9 +125,11 @@ def plan_del_dia(token, hoy, diag, limite=None):
         return None, [], [f"Distinto Básico: no está {config.DROPBOX_PLANES_CRITERIOS} en la carpeta del pódcast"]
     hist = dropbox.descargar(token, config.DROPBOX_PLANES_HISTORIAL)
     historial = [l for l in (hist.decode("utf-8-sig", "replace").splitlines() if hist else []) if l.strip()]
-    plan, avisos = planes.proponer(hoy, criterios, historial, limite)
+    nombres, _ = planes.divulgadores(token)
+    pistas = planes.radar(nombres, hoy) if nombres else []   # gente que le encanta, en noticias de Galicia (sin cupo)
+    plan, avisos = planes.proponer(hoy, criterios, historial, limite, nombres, pistas)
     diag.append(f"Distinto Básico: {'propuesta de ' + plan.get('modelo', '?') if plan else 'sin propuesta'} · "
-                f"{len(historial)} propuestas anteriores")
+                f"{len(historial)} propuestas anteriores · radar: {len(pistas)} pistas de {len(nombres)} personas")
     return plan, historial, avisos
 
 
