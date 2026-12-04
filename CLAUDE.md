@@ -72,7 +72,7 @@
   Cada cosa se apunta en el historial (no se repite) y en propuestas.json (se puede recordar otro día).
 - Avisos de entradas (4-dic-2026, lo pidió Iago: «que me entere con meses de antelación»): la tarea de Claude «Avisos de
   entradas» (lunes y jueves 6:21) busca si viene a Galicia alguien de /Distinto Básico - divulgadores*.txt o de
-  /Avisos de entradas/a quién vigilar*.txt (o un concierto grande que agote entradas) en redes (Instagram), recintos, ticketeras y prensa local, no en YouTube (zona para SU gente: Coruña y alrededores; Narón solo de viernes a domingo; Santiago u otro sitio, solo algo muy gordo; todo lo demás, solo Coruña y alrededores); si hay algo nuevo y confirmado, avisa al móvil y deja /Avisos de entradas/AAAA-MM-DD.md,
+  /Avisos de entradas/a quién vigilar*.txt (o un concierto grande que agote entradas) en redes (Instagram), recintos, ticketeras y prensa local, no en YouTube (zona: Coruña y alrededores, y Narón/Ferrol de viernes a domingo; Santiago u otro sitio, solo algo muy gordo de su gente); si hay algo nuevo y confirmado, avisa al móvil y deja /Avisos de entradas/AAAA-MM-DD.md,
   y el pódcast de ese día dice su «## Para el pódcast» en lo rápido, justo después del recordatorio (`informe.aviso_entradas`).
 - Informes escritos por Claude (`informe.py`), al final y EN LUGAR del Distinto Básico (que ese día ni se busca); turnos
   «Lucía: …» / «Martín: …» del apartado «## Para el pódcast»; si el fichero no está, día normal con Distinto Básico:
