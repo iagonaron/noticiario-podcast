@@ -59,12 +59,20 @@ def divulgadores(token):
     """De Dropbox «Distinto Básico - divulgadores.txt»: ([[nombre, alias…], …], [temas]).
     Una persona por línea (alias separados por «|»); la línea «Temas: a, b, c» da los temas; # = comentario."""
     from . import config, dropbox
-    try:
-        datos = dropbox.descargar(token, config.DROPBOX_PLANES_DIVULGADORES)
-    except Exception:
-        datos = None
+    # el conector de Dropbox de Claude no sobrescribe: lo nuevo va en «… divulgadores 2.txt», «… 3.txt»…
+    textos = []
+    for n in ["", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9"]:
+        try:
+            datos = dropbox.descargar(token, config.DROPBOX_PLANES_DIVULGADORES.replace(".txt", n + ".txt"))
+        except Exception:
+            datos = None
+        if not datos:
+            if n:
+                break
+            continue
+        textos.append(datos.decode("utf-8-sig", "replace"))
     nombres, temas = [], []
-    for l in (datos.decode("utf-8-sig", "replace").splitlines() if datos else []):
+    for l in "\n".join(textos).splitlines():
         l = l.strip().lstrip("-• ").strip()
         if not l or l.startswith("#"):
             continue

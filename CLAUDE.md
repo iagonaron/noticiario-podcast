@@ -59,7 +59,7 @@
   taquilla.com además de planomato). Sus gustos van en Dropbox /Distinto Básico - añadidos.txt, que `planes.leer_criterios`
   suma a /Distinto Básico.txt (el conector de Dropbox no puede sobrescribir: lo nuevo, mejor en «añadidos»).
   Para añadir una línea sin tocar el fichero a mano: Diagnóstico `anadir_criterio` con `texto` (sin cupo; el texto sale en el registro público).
-- Divulgadores (4-dic-2026, lo pidió Iago): Dropbox /Distinto Básico - divulgadores.txt (una persona por línea, alias con «|»;
+- Divulgadores (4-dic-2026, lo pidió Iago): Dropbox /Distinto Básico - divulgadores.txt, más « 2.txt», « 3.txt»… si existen (una persona por línea, alias con «|»;
   «Temas: …»; SOLO en Dropbox) se suma a los criterios (`planes.leer_criterios`) y `planes.radar` busca en Google Noticias
   (120 días, sin cupo) noticias que los nombren junto a un sitio de Galicia (sin contar su propio nombre: «Santiago» Bilinkis); van al guionista del plan como «PISTAS».
   Un plan de esa gente vale con hasta `config.RADAR_DIAS` (75) días de margen (el resto, 14). También lee la agenda
