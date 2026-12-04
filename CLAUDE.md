@@ -65,14 +65,14 @@
   Un plan de esa gente (o un «aviso») vale con hasta `config.RADAR_DIAS` (180) días de margen (el resto, 14). También lee la agenda
   del MES de Quincemil (charlas y conferencias). Diagnóstico `radar` (sin cupo) → /Pruebas/Radar divulgadores.txt.
 - Distinto Básico en 2-3 cosas (4-dic-2026, lo pidió Iago): ya no se monta el plan con la cena. Gemini da tres opciones con
-  «tipo» (plan · aviso de algo grande con fecha confirmada que agota entradas, hasta `RADAR_DIAS` = 180 días · novedad vegana);
+  «tipo» (plan en Coruña ciudad · aviso de algo grande con fecha confirmada que agota entradas, hasta `RADAR_DIAS` = 180 días · novedad vegana);
   las válidas van todas: `plan` + `plan["mas"]` (`planes.todas`), y `guion.escribir_distinto` las cuenta en ~190 palabras,
   cada una acabada en «Recuerda: <cuando>.» (para que no se le olvide la fecha). Pistas extra sin cupo
   (`planes.pistas_extra`): avisos de entradas de las dos últimas semanas y noticias de restaurantes/platos veganos.
   Cada cosa se apunta en el historial (no se repite) y en propuestas.json (se puede recordar otro día).
 - Avisos de entradas (4-dic-2026, lo pidió Iago: «que me entere con meses de antelación»): la tarea de Claude «Avisos de
   entradas» (lunes y jueves 6:21) busca si viene a Galicia alguien de /Distinto Básico - divulgadores*.txt o de
-  /Avisos de entradas/a quién vigilar*.txt (o un concierto grande que agote entradas) en redes (Instagram), recintos, ticketeras y prensa local, no en YouTube (zona: Coruña y alrededores, y Narón/Ferrol de viernes a domingo; Santiago u otro sitio, solo algo muy gordo de su gente); si hay algo nuevo y confirmado, avisa al móvil y deja /Avisos de entradas/AAAA-MM-DD.md,
+  /Avisos de entradas/a quién vigilar*.txt (o un concierto grande que agote entradas) en redes (Instagram), recintos, ticketeras y prensa local, no en YouTube (zona: Coruña ciudad; fuera, solo algo muy gordo; en Narón/Ferrol de viernes a domingo, algo importante de su gente, «de refilón»: iría con sus padres); si hay algo nuevo y confirmado, avisa al móvil y deja /Avisos de entradas/AAAA-MM-DD.md,
   y el pódcast de ese día dice su «## Para el pódcast» en lo rápido, justo después del recordatorio (`informe.aviso_entradas`).
 - Informes escritos por Claude (`informe.py`), al final y EN LUGAR del Distinto Básico (que ese día ni se busca); turnos
   «Lucía: …» / «Martín: …» del apartado «## Para el pódcast»; si el fichero no está, día normal con Distinto Básico:
