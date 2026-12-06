@@ -71,7 +71,9 @@
   (`planes.pistas_extra`): avisos de entradas de las dos últimas semanas y noticias de restaurantes/platos veganos.
   Cada cosa se apunta en el historial (no se repite) y en propuestas.json (se puede recordar otro día).
   Siempre 2-3 (6-dic-2026: salió 1 porque 2 de 3 eran repetidas): se piden SEIS opciones y van las 3 primeras válidas; si aun
-  así queda 1, se completa con propuestas de otros días que siguen en pie (`planes.recordatorios`, «ya_propuesto»).
+  así quedan menos de 3, se completa con propuestas de otros días que siguen en pie (`planes.recordatorios`, «ya_propuesto»),
+  dichas juntas en un turno corto («lo que ya te contamos sigue en pie: X el jueves y Y el sábado»); si no hay ninguna,
+  se cierra con «no hay más novedades que no conozcas; hasta el próximo día» (lo pidió Iago el 6-dic-2026).
 - Avisos de entradas (4-dic-2026, lo pidió Iago: «que me entere con meses de antelación»): la tarea de Claude «Avisos de
   entradas» (lunes y jueves 6:21) busca si viene a Galicia alguien de /Distinto Básico - divulgadores*.txt o de
   /Avisos de entradas/a quién vigilar*.txt (o un concierto grande que agote entradas) en redes (Instagram), recintos, ticketeras y prensa local, no en YouTube (zona: Coruña ciudad; fuera, solo algo muy gordo; en Narón/Ferrol de viernes a domingo, algo importante de su gente, «de refilón»: iría con sus padres); si hay algo nuevo y confirmado, avisa al móvil y deja /Avisos de entradas/AAAA-MM-DD.md,

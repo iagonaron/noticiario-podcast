@@ -320,8 +320,8 @@ def main():
         plan = planes.recordatorio(hoy, planes_guardados(token))
         if plan:
             avisos.append(f"Distinto Básico: sin plan nuevo; se recuerda el propuesto el {plan.get('propuesto')}")
-    if plan and token and not segs_informe and len(planes.todas(plan)) < 2:
-        # Iago quiere 2 o 3 cosas (6-dic-2026): si hoy salió solo una, se completa con propuestas de otros días en pie
+    if plan and token and not segs_informe and len(planes.todas(plan)) < 3:
+        # Iago quiere 2 o 3 cosas (6-dic-2026): si salen menos nuevas, se recuerdan brevemente las de otros días en pie
         extra = planes.recordatorios(hoy, planes_guardados(token), 3 - len(planes.todas(plan)),
                                      [p.get("titulo", "") for p in planes.todas(plan)])
         if extra:

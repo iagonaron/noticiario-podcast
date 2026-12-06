@@ -401,7 +401,8 @@ def _distinto_plantilla(plan, primera, numero):
     """Por si la IA no responde: cada cosa contada con frases fijas, alternando voces."""
     otra = "B" if primera == "A" else "A"
     frases, voz = [(primera, "Y para terminar, el momento Distinto Básico.")], otra
-    for p in _cosas(plan):
+    cosas = _cosas(plan)
+    for p in [c for c in cosas if not c.get("ya_propuesto")]:
         texto = " ".join(x for x in (f"{p.get('titulo')}." if p.get("titulo") else "", str(p.get("que_es") or ""),
                                      f"En {p['lugar']}." if p.get("lugar") else "",
                                      (str(p["reserva"]).rstrip(".") + ".") if p.get("reserva") and p.get("tipo") == "aviso" else "",
@@ -409,6 +410,12 @@ def _distinto_plantilla(plan, primera, numero):
         if texto:
             frases.append((voz, texto))
             voz = "B" if voz == "A" else "A"
+    viejas = [c for c in cosas if c.get("ya_propuesto")]
+    if viejas:
+        frases.append((voz, "Y lo que ya te contamos sigue en pie: "
+                       + "; ".join(f"{c.get('titulo')}, {c.get('cuando')}" for c in viejas) + "."))
+    elif len(cosas) < 3:
+        frases.append((voz, "No hay más novedades que no conozcas; hasta el próximo día."))
     return [{"bloque": "distinto", "noticia": numero, "voz": v, "texto": t} for v, t in frases if t.strip()]
 
 
@@ -421,7 +428,8 @@ def escribir_distinto(plan, primera, numero):
 - Diálogo entre dos voces que se alternan, empezando por la voz {primera}: unas {config.REPARTO['distinto']} palabras en total (no más), cada turno de 40 palabras como mucho. Breve y al grano.
 - El primer turno empieza exactamente con: «Y para terminar, el momento Distinto Básico.»
 - Cuenta cada cosa en su orden, en uno o dos turnos: qué es (en una frase, para quien no lo conoce), cuándo y dónde, y lo práctico (precio, si hay que reservar; en un «aviso», sobre todo cuándo salen las entradas). Pasa de una a otra con naturalidad («y ojo, a mayores…», «y otra cosa…»).
-- Si una cosa trae "ya_propuesto": true, ya se la propusiste otro día y sigue en pie: preséntala como recuerdo («y te recuerdo que sigue en pie…»), en un solo turno.
+- Las cosas con "ya_propuesto": true ya se las contasteis otro día y siguen en pie: NO las cuentes otra vez; menciónalas todas juntas en UN turno corto al final, solo con su nombre y su día («Y lo que ya te contamos sigue en pie: el Fanzine Fest el domingo y el tributo a los Smiths el martes.»).
+- Si hay menos de tres cosas nuevas (sin "ya_propuesto") y no hay cosas ya contadas, cierra con una frase como «No hay más novedades que no conozcas; hasta el próximo día.», para que se entienda que no falta nada.
 - Según el «tipo»: «plan» es algo que hacer; «aviso» es algo grande con fecha confirmada que agotará entradas (díselo como aviso, sin montar plan); «novedad» es un restaurante o plato vegano nuevo.
 - NO hables de dónde comer o cenar salvo que la cosa sea una novedad vegana.
 - AL FINAL de cada cosa con fecha, una frase propia que empiece por «Recuerda:» con el día y la hora tal como vienen en «cuando» (por ejemplo: «Recuerda: el viernes doce, a las ocho de la tarde.»). Si no hay fecha, no la pongas.
