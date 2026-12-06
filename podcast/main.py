@@ -146,16 +146,18 @@ def planes_guardados(token):
 
 def apuntar_plan(token, hoy, plan, historial):
     guardadas = planes_guardados(token)
-    if plan.get("recordatorio"):            # ya estaba apuntado: solo se marca como recordado
-        for p in guardadas:
-            if p.get("propuesto") == plan.get("propuesto") and p.get("titulo") == plan.get("titulo"):
-                p["recordado"] = hoy.isoformat()
-    else:
-        cosas = planes.todas(plan)             # el plan y lo que va detrás (avisos, novedades…)
-        lineas = historial + [planes.linea_historial(hoy, p) for p in cosas]
+    cosas = planes.todas(plan)                 # el plan y lo que va detrás (avisos, novedades, recordatorios…)
+    for c in cosas:
+        if c.get("recordatorio"):              # ya estaba apuntado: solo se marca como recordado
+            for p in guardadas:
+                if p.get("propuesto") == c.get("propuesto") and p.get("titulo") == c.get("titulo"):
+                    p["recordado"] = hoy.isoformat()
+    nuevas = [c for c in cosas if not c.get("recordatorio")]
+    if nuevas:
+        lineas = historial + [planes.linea_historial(hoy, p) for p in nuevas]
         texto = "\n".join(lineas[-400:]) + "\n"
         dropbox.subir(token, config.DROPBOX_PLANES_HISTORIAL, texto.encode("utf-8-sig"))
-        guardadas += [planes.para_guardar(hoy, p) for p in cosas]
+        guardadas += [planes.para_guardar(hoy, p) for p in nuevas]
     dropbox.subir(token, config.DROPBOX_PLANES_GUARDADOS,
                   json.dumps(guardadas[-60:], ensure_ascii=False, indent=1).encode("utf-8"))
 
@@ -318,6 +320,16 @@ def main():
         plan = planes.recordatorio(hoy, planes_guardados(token))
         if plan:
             avisos.append(f"Distinto Básico: sin plan nuevo; se recuerda el propuesto el {plan.get('propuesto')}")
+    if plan and token and not segs_informe and len(planes.todas(plan)) < 2:
+        # Iago quiere 2 o 3 cosas (6-dic-2026): si hoy salió solo una, se completa con propuestas de otros días en pie
+        extra = planes.recordatorios(hoy, planes_guardados(token), 3 - len(planes.todas(plan)),
+                                     [p.get("titulo", "") for p in planes.todas(plan)])
+        if extra:
+            if plan.get("recordatorio"):
+                plan["mas"] = extra
+            else:
+                plan["mas"] = list(plan.get("mas") or []) + extra
+            avisos.append(f"Distinto Básico: completado con {len(extra)} propuesta(s) de otros días que siguen en pie")
     if not segs_informe:
         diag.append(f"Distinto Básico: {'propuesta de ' + plan.get('modelo', '?') if plan else 'sin propuesta'}"
                     + (f" en {plan['segundos']} s" if plan and plan.get("segundos") else "")

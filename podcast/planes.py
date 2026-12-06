@@ -188,7 +188,7 @@ def _pregunta(hoy, criterios, historial, urls, pistas=None):
     return f"""Hoy es {fecha} de {hoy.year}. Lee estas agendas de A Coruña y alrededores:
 {agendas}
 
-y elige TRES cosas distintas que contarle hoy en su «Distinto Básico» (planes en pareja con Laura), ordenadas de la que más te convence a la que menos, siguiendo estos criterios de Iago:
+y elige SEIS cosas distintas que contarle hoy en su «Distinto Básico» (planes en pareja con Laura), ordenadas de la que más te convence a la que menos (se contarán las tres primeras que no se le hayan propuesto ya; por eso hacen falta seis), siguiendo estos criterios de Iago:
 
 {criterios}
 
@@ -322,7 +322,7 @@ def _una(modelo, pregunta, hoy, criterios, historial, espera, nombres=None):
         raise RuntimeError(f"HTTP {r.status_code}: {m.group(1) if m else r.text[:160]}")
     j = r.json()
     plan, descartes, avisos, buenas = None, [], [], []
-    for opcion in _opciones(_texto_respuesta(j))[:3]:
+    for opcion in _opciones(_texto_respuesta(j))[:6]:   # pide seis: las repetidas se caen (6-dic-2026)
         motivo = _valido(opcion, hoy, historial, nombres)
         if not motivo and _claves(opcion.get("titulo", "")) not in [_claves(b.get("titulo", "")) for b in buenas]:
             buenas.append(opcion)
@@ -333,7 +333,7 @@ def _una(modelo, pregunta, hoy, criterios, historial, espera, nombres=None):
         plan["mas"] = buenas[1:3]
     if not plan:
         raise Descartadas(f"propuestas descartadas ({'; '.join(descartes) or 'ninguna'})",
-                          [str(o.get("titulo") or "")[:80] for o in _opciones(_texto_respuesta(j))[:3] if o.get("titulo")])
+                          [str(o.get("titulo") or "")[:80] for o in _opciones(_texto_respuesta(j))[:6] if o.get("titulo")])
     if descartes:
         avisos.append(f"Distinto Básico: antes de la elegida se descartaron {len(descartes)} ({'; '.join(descartes)})")
     comer = plan.get("comer") if isinstance(plan.get("comer"), dict) else None
@@ -437,6 +437,21 @@ def recordatorio(hoy, guardadas):
     m = re.match(r"^(\d{1,2}):(\d{2})$", str(p.get("hora") or ""))
     plan["cuando"] = cuando + (f", a {util.hora_hablada(int(m.group(1)), int(m.group(2)))}" if m else "")
     return plan
+
+
+def recordatorios(hoy, guardadas, n, excluir=()):
+    """Hasta n propuestas de otros días que sigan en pie (las más próximas, sin recordar aún y que no estén ya
+    en `excluir` por título), cada una marcada como recordatorio y con su «cuando» dicho respecto a hoy."""
+    fuera = {frozenset(_claves(t)) for t in excluir}
+    salida = []
+    for _ in range(n):
+        p = recordatorio(hoy, [g for g in (guardadas or [])
+                               if frozenset(_claves(g.get("titulo", ""))) not in fuera and not g.get("recordado")])
+        if not p:
+            break
+        salida.append(p)
+        fuera.add(frozenset(_claves(p.get("titulo", ""))))
+    return salida
 
 
 def linea_historial(hoy, plan):

@@ -387,7 +387,8 @@ def _cosas(plan):
     """El plan principal y lo que va detrás («mas»: avisos, novedades, otro plan), sin datos técnicos."""
     fuera = ("fuentes", "fuente", "modelo", "lectura", "recordatorio", "recordado", "propuesto", "segundos", "mas", "comer")
     lista = [plan] + [p for p in (plan.get("mas") or []) if isinstance(p, dict)]
-    return [{k: v for k, v in p.items() if k not in fuera} for p in lista]
+    return [dict({k: v for k, v in p.items() if k not in fuera}, **({"ya_propuesto": True} if p.get("recordatorio") else {}))
+            for p in lista]
 
 
 def _recuerda(p):
@@ -420,6 +421,7 @@ def escribir_distinto(plan, primera, numero):
 - Diálogo entre dos voces que se alternan, empezando por la voz {primera}: unas {config.REPARTO['distinto']} palabras en total (no más), cada turno de 40 palabras como mucho. Breve y al grano.
 - El primer turno empieza exactamente con: «Y para terminar, el momento Distinto Básico.»
 - Cuenta cada cosa en su orden, en uno o dos turnos: qué es (en una frase, para quien no lo conoce), cuándo y dónde, y lo práctico (precio, si hay que reservar; en un «aviso», sobre todo cuándo salen las entradas). Pasa de una a otra con naturalidad («y ojo, a mayores…», «y otra cosa…»).
+- Si una cosa trae "ya_propuesto": true, ya se la propusiste otro día y sigue en pie: preséntala como recuerdo («y te recuerdo que sigue en pie…»), en un solo turno.
 - Según el «tipo»: «plan» es algo que hacer; «aviso» es algo grande con fecha confirmada que agotará entradas (díselo como aviso, sin montar plan); «novedad» es un restaurante o plato vegano nuevo.
 - NO hables de dónde comer o cenar salvo que la cosa sea una novedad vegana.
 - AL FINAL de cada cosa con fecha, una frase propia que empiece por «Recuerda:» con el día y la hora tal como vienen en «cuando» (por ejemplo: «Recuerda: el viernes doce, a las ocho de la tarde.»). Si no hay fecha, no la pongas.
