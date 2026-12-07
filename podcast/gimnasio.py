@@ -369,10 +369,15 @@ def lineas_correo(filas):
 def publicar_en_app(aj, hoy, frase, filas):
     """La tabla del día, a la app de entreno (Supabase, ironbike_gimnasio), para verla bonita en
     https://entreno-ironbike.netlify.app/#gimnasio (el enlace va en el correo)."""
-    url, clave = aj.get("entreno url"), aj.get("entreno clave")
+    url, clave, llave = aj.get("entreno url"), aj.get("entreno clave"), aj.get("entreno llave")
     if not url or not clave:
         return "sin claves"
     import requests
+    if llave:       # 7-dic-2026: la app tiene base propia y cerrada; el pódcast entra con su llave (ver dia_que_toca)
+        r = requests.post(url.rstrip("/") + "/rest/v1/rpc/ib_pod_gimnasio",
+                          json={"p_llave": llave, "p_fecha": hoy.isoformat(), "p_frase": frase, "p_filas": filas},
+                          headers={"apikey": clave, "Authorization": f"Bearer {clave}", "Content-Type": "application/json"}, timeout=20)
+        return "ok" if r.status_code < 300 else f"HTTP {r.status_code}"
     r = requests.post(url.rstrip("/") + "/rest/v1/ironbike_gimnasio", params={"on_conflict": "fecha"},
                       json={"fecha": hoy.isoformat(), "frase": frase, "filas": filas},
                       headers={"apikey": clave, "Authorization": f"Bearer {clave}", "Content-Type": "application/json",
@@ -405,15 +410,22 @@ def solo_la_hora(frase):
 
 def dia_que_toca(aj):
     """Qué día del ciclo toca hoy (1…N): el siguiente al último entreno registrado en la app (Supabase, solo
-    lectura). Las claves viven en Dropbox (/Gimnasio.txt), no aquí. Devuelve (día o None, nota)."""
-    url, clave = aj.get("entreno url"), aj.get("entreno clave")
+    lectura). Las claves viven en Dropbox (/Gimnasio.txt), no aquí. Devuelve (día o None, nota).
+    Desde el 7-dic-2026 la app de entreno tiene su base propia, cerrada a la cuenta de Iago: con la línea
+    «entreno llave» el pódcast pregunta por dos funciones que solo dan el último día del ciclo y dejan la tabla
+    del día (ib_pod_ultima_sesion, ib_pod_gimnasio). Sin esa línea, se pregunta a las tablas como antes."""
+    url, clave, llave = aj.get("entreno url"), aj.get("entreno clave"), aj.get("entreno llave")
     num = int(aj.get("dias del ciclo", "6"))
     if not url or not clave:
         return None, "Gimnasio: sin «entreno url/clave» no se mira qué entreno toca"
     import requests
-    r = requests.get(url.rstrip("/") + "/rest/v1/ironbike_sesiones",
-                     params={"select": "dia_ciclo,fecha", "dia_ciclo": f"gte.1", "order": "fecha.desc,id.desc", "limit": "1"},
-                     headers={"apikey": clave, "Authorization": f"Bearer {clave}"}, timeout=20)
+    if llave:
+        r = requests.post(url.rstrip("/") + "/rest/v1/rpc/ib_pod_ultima_sesion", json={"p_llave": llave},
+                          headers={"apikey": clave, "Authorization": f"Bearer {clave}", "Content-Type": "application/json"}, timeout=20)
+    else:
+        r = requests.get(url.rstrip("/") + "/rest/v1/ironbike_sesiones",
+                         params={"select": "dia_ciclo,fecha", "dia_ciclo": f"gte.1", "order": "fecha.desc,id.desc", "limit": "1"},
+                         headers={"apikey": clave, "Authorization": f"Bearer {clave}"}, timeout=20)
     r.raise_for_status()
     filas = r.json()
     ultimo = filas[0]["dia_ciclo"] if filas else 0
